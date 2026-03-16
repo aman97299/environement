@@ -1,0 +1,1569 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UPSC Bio Vault — Scientific Learning Engine</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=Space+Mono:ital,wght@0,400;0,700;1,400&family=Inter:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg:#07080f; --surface:#0f1018; --card:#161820; --border:#252630;
+  --a1:#ff5e3a; --a2:#00e5b0; --a3:#b06eff; --a4:#ffd166; --a5:#4ecdc4;
+  --text:#eeeef5; --muted:#6b6b85; --good:#22d65f; --bad:#ff4d4d; --warn:#ffd166;
+  --font:'Inter',sans-serif; --mono:'Space Mono',monospace; --display:'Syne',sans-serif;
+}
+*{margin:0;padding:0;box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{background:var(--bg);color:var(--text);font-family:var(--font);overflow-x:hidden;min-height:100vh}
+
+/* ── NAV ── */
+nav{position:sticky;top:0;z-index:200;background:rgba(7,8,15,.92);backdrop-filter:blur(16px);border-bottom:1px solid var(--border);display:flex;align-items:center;gap:0;overflow-x:auto;padding:0 1.5rem}
+.nav-logo{font-family:var(--display);font-size:1.1rem;font-weight:800;color:var(--a1);letter-spacing:1px;padding:.9rem 1.2rem .9rem 0;border-right:1px solid var(--border);margin-right:1rem;white-space:nowrap}
+nav a{color:var(--muted);text-decoration:none;font-size:.72rem;font-weight:500;letter-spacing:.8px;padding:.9rem .75rem;white-space:nowrap;transition:color .2s;text-transform:uppercase}
+nav a:hover,nav a.active{color:var(--a2)}
+
+/* ── HERO ── */
+.hero{text-align:center;padding:4rem 1.5rem 2.5rem;position:relative;overflow:hidden}
+.hero::before{content:'';position:absolute;top:-40%;left:50%;transform:translateX(-50%);width:600px;height:600px;background:radial-gradient(circle,rgba(176,110,255,.1) 0%,transparent 70%);pointer-events:none}
+.hero-chip{display:inline-flex;align-items:center;gap:.4rem;font-family:var(--mono);font-size:.65rem;color:var(--a2);border:1px solid rgba(0,229,176,.3);padding:.3rem .8rem;border-radius:100px;margin-bottom:1.2rem;letter-spacing:1px}
+.hero-chip::before{content:'●';font-size:.5rem;animation:blink 1.5s infinite}
+@keyframes blink{0%,100%{opacity:1}50%{opacity:.2}}
+h1.hero-title{font-family:var(--display);font-size:clamp(2.5rem,7vw,5.5rem);font-weight:800;line-height:.95;letter-spacing:-1px;background:linear-gradient(135deg,#fff 40%,var(--a3));-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:1rem}
+.hero-sub{color:var(--muted);font-size:.9rem;max-width:520px;margin:0 auto 1.5rem;line-height:1.7}
+.science-pills{display:flex;flex-wrap:wrap;justify-content:center;gap:.5rem;margin-bottom:1.5rem}
+.s-pill{font-family:var(--mono);font-size:.62rem;padding:.3rem .75rem;border-radius:4px;border:1px solid var(--border);color:var(--muted);background:var(--surface);letter-spacing:.5px}
+.s-pill.active{border-color:var(--a2);color:var(--a2);background:rgba(0,229,176,.06)}
+
+/* ── TABS ── */
+.tabs{display:flex;gap:0;border-bottom:1px solid var(--border);max-width:900px;margin:0 auto;padding:0 1.5rem}
+.tab{font-family:var(--mono);font-size:.7rem;padding:.75rem 1.2rem;cursor:pointer;color:var(--muted);border-bottom:2px solid transparent;transition:all .2s;letter-spacing:.5px;text-transform:uppercase;white-space:nowrap}
+.tab.active{color:var(--a1);border-bottom-color:var(--a1)}
+
+/* ── SECTIONS ── */
+.section{max-width:960px;margin:0 auto;padding:2.5rem 1.5rem;display:none}
+.section.active{display:block}
+.sec-hd{margin-bottom:2rem}
+.sec-hd h2{font-family:var(--display);font-size:1.8rem;font-weight:700;letter-spacing:-0.5px}
+.sec-hd p{color:var(--muted);font-size:.82rem;margin-top:.3rem}
+.badge{font-family:var(--mono);font-size:.6rem;padding:.2rem .5rem;border-radius:3px;text-transform:uppercase;letter-spacing:.8px;margin-left:.5rem;vertical-align:middle}
+.b-red{background:rgba(255,94,58,.12);color:var(--a1);border:1px solid rgba(255,94,58,.25)}
+.b-green{background:rgba(34,214,95,.1);color:var(--good);border:1px solid rgba(34,214,95,.2)}
+.b-purple{background:rgba(176,110,255,.1);color:var(--a3);border:1px solid rgba(176,110,255,.2)}
+.b-yellow{background:rgba(255,209,102,.1);color:var(--a4);border:1px solid rgba(255,209,102,.2)}
+.b-teal{background:rgba(0,229,176,.08);color:var(--a2);border:1px solid rgba(0,229,176,.2)}
+
+/* ── FACT CARDS (flashcard style) ── */
+.fact-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:.9rem}
+.fc{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.1rem 1.2rem;cursor:pointer;transition:border-color .2s,transform .2s;position:relative;overflow:hidden}
+.fc:hover{border-color:var(--a2);transform:translateY(-2px)}
+.fc::after{content:'TAP';font-family:var(--mono);font-size:.55rem;color:var(--border);position:absolute;bottom:.6rem;right:.8rem;letter-spacing:1px}
+.fc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:.6rem}
+.fc-tag{font-family:var(--mono);font-size:.58rem;padding:.15rem .45rem;border-radius:3px;text-transform:uppercase;letter-spacing:.8px}
+.fc-name{font-family:var(--display);font-size:1.5rem;font-weight:700;line-height:1;margin-bottom:.25rem}
+.fc-common{font-size:.8rem;color:var(--a4);font-weight:500;margin-bottom:.5rem}
+.fc-class{font-family:var(--mono);font-size:.65rem;color:var(--a1);background:rgba(255,94,58,.08);border:1px solid rgba(255,94,58,.15);padding:.15rem .45rem;border-radius:3px;display:inline-block}
+.fc-trick{display:none;margin-top:.8rem;padding-top:.8rem;border-top:1px dashed var(--border);font-size:.82rem;color:var(--a2);line-height:1.55;font-style:italic}
+.fc-trap{display:none;margin-top:.5rem;font-size:.75rem;color:var(--warn);background:rgba(255,209,102,.06);padding:.5rem .7rem;border-radius:4px;border:1px solid rgba(255,209,102,.12);line-height:1.4}
+.fc.revealed .fc-trick,.fc.revealed .fc-trap{display:block}
+.fc.revealed::after{content:'✓';color:var(--good)}
+
+/* ── TABLE ── */
+.t{width:100%;border-collapse:collapse;font-size:.82rem;margin-bottom:1.5rem}
+.t thead tr{background:var(--surface);border-bottom:2px solid var(--a1)}
+.t th{font-family:var(--mono);font-size:.6rem;text-transform:uppercase;letter-spacing:1.2px;color:var(--a1);padding:.7rem .9rem;text-align:left}
+.t td{padding:.65rem .9rem;border-bottom:1px solid var(--border);vertical-align:top;line-height:1.5}
+.t tbody tr{background:var(--card);transition:background .15s}
+.t tbody tr:hover{background:rgba(0,229,176,.03)}
+.hl{color:var(--a2);font-weight:600}
+.trick{font-style:italic;color:var(--a4);font-size:.75rem;margin-top:.2rem}
+.plus{color:var(--good);font-weight:700}
+.minus{color:var(--bad);font-weight:700}
+.zero{color:var(--muted);font-weight:700}
+.warn-box{background:rgba(255,209,102,.05);border:1px solid rgba(255,209,102,.2);border-radius:6px;padding:.8rem 1rem;font-size:.8rem;color:var(--a4);line-height:1.55;margin:.8rem 0}
+.info-box{background:rgba(0,229,176,.04);border:1px solid rgba(0,229,176,.15);border-radius:6px;padding:.8rem 1rem;font-size:.8rem;color:var(--a2);line-height:1.55;margin:.8rem 0}
+
+/* ── VIP SPECIES CARDS ── */
+.vip-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:.9rem}
+.vip{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:1.1rem;transition:border-color .2s,transform .2s;position:relative;overflow:hidden}
+.vip:hover{border-color:var(--a3);transform:translateY(-2px)}
+.vip::before{content:'';position:absolute;top:0;left:0;right:0;height:3px}
+.vip.cr::before{background:linear-gradient(90deg,var(--bad),var(--a1))}
+.vip.en::before{background:linear-gradient(90deg,var(--a1),var(--a4))}
+.vip.vu::before{background:linear-gradient(90deg,var(--a4),var(--a5))}
+.vip.plant::before{background:linear-gradient(90deg,var(--good),var(--a2))}
+.vip-num{font-family:var(--mono);font-size:.6rem;color:var(--muted);margin-bottom:.3rem}
+.vip-name{font-family:var(--display);font-size:1.2rem;font-weight:700;color:var(--a3);margin-bottom:.2rem;line-height:1.2}
+.vip-sci{font-size:.72rem;color:var(--muted);font-style:italic;margin-bottom:.5rem}
+.vip-tags{display:flex;flex-wrap:wrap;gap:.3rem;margin-bottom:.6rem}
+.vip-body{font-size:.78rem;color:var(--text);line-height:1.5}
+.vip-body li{margin-left:1rem;margin-bottom:.2rem}
+
+/* ── QUIZ ENGINE ── */
+.quiz-wrap{max-width:680px;margin:0 auto}
+.quiz-hd{display:flex;gap:.75rem;margin-bottom:1.2rem;flex-wrap:wrap}
+.qcat-btn{font-family:var(--mono);font-size:.65rem;padding:.4rem .8rem;border-radius:4px;border:1px solid var(--border);background:var(--surface);color:var(--muted);cursor:pointer;transition:all .2s;text-transform:uppercase;letter-spacing:.5px}
+.qcat-btn.active{border-color:var(--a1);color:var(--a1);background:rgba(255,94,58,.07)}
+.quiz-box{background:var(--card);border:1px solid var(--border);border-radius:12px;padding:1.8rem;position:relative;overflow:hidden}
+.quiz-box::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--a1),var(--a3),var(--a2))}
+.quiz-meta{display:flex;justify-content:space-between;align-items:center;margin-bottom:1rem}
+.quiz-meta-left{font-family:var(--mono);font-size:.65rem;color:var(--muted)}
+.quiz-score-disp{font-family:var(--mono);font-size:.7rem;color:var(--a2)}
+.q-progress{width:100%;height:3px;background:var(--border);border-radius:2px;margin-bottom:1.2rem;overflow:hidden}
+.q-progress-fill{height:100%;background:linear-gradient(90deg,var(--a1),var(--a3));border-radius:2px;transition:width .4s}
+.q-difficulty{font-family:var(--mono);font-size:.6rem;margin-bottom:.5rem}
+.q-text{font-size:1rem;font-weight:500;line-height:1.6;margin-bottom:1.4rem;min-height:60px}
+.q-source{font-family:var(--mono);font-size:.6rem;color:var(--muted);margin-bottom:.8rem}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:.6rem;margin-bottom:1.2rem}
+@media(max-width:500px){.opts{grid-template-columns:1fr}}
+.opt{background:var(--surface);border:1.5px solid var(--border);border-radius:7px;padding:.7rem .9rem;cursor:pointer;font-size:.84rem;transition:all .15s;text-align:left;color:var(--text);line-height:1.4}
+.opt:hover:not(:disabled){border-color:var(--a2);background:rgba(0,229,176,.05)}
+.opt.correct{border-color:var(--good)!important;background:rgba(34,214,95,.08)!important;color:var(--good)!important}
+.opt.wrong{border-color:var(--bad)!important;background:rgba(255,77,77,.08)!important;color:var(--bad)!important}
+.opt:disabled{cursor:default;opacity:.8}
+.q-fb{font-size:.82rem;padding:.8rem 1rem;border-radius:6px;margin-bottom:1rem;display:none;line-height:1.6}
+.q-fb.show{display:block}
+.q-fb.ok{background:rgba(34,214,95,.07);border:1px solid rgba(34,214,95,.18);color:#6effa0}
+.q-fb.fail{background:rgba(255,77,77,.07);border:1px solid rgba(255,77,77,.18);color:#ff9090}
+.q-actions{display:flex;justify-content:space-between;align-items:center;gap:.5rem}
+.btn{background:var(--a1);color:#fff;border:none;border-radius:6px;padding:.55rem 1.2rem;font-size:.82rem;font-weight:600;cursor:pointer;transition:opacity .2s;letter-spacing:.3px;font-family:var(--font)}
+.btn:hover{opacity:.85}
+.btn-o{background:transparent;border:1.5px solid var(--a2);color:var(--a2)}
+.btn-o:hover{background:rgba(0,229,176,.07);opacity:1}
+.btn-skip{background:transparent;border:1px solid var(--border);color:var(--muted);font-size:.75rem}
+.btn-skip:hover{border-color:var(--muted);opacity:1}
+
+/* ── STATS PANEL ── */
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:.75rem;margin-bottom:1.5rem}
+.stat-box{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center}
+.stat-num{font-family:var(--display);font-size:2rem;font-weight:800;color:var(--a2);line-height:1}
+.stat-label{font-size:.72rem;color:var(--muted);margin-top:.3rem}
+.weak-list{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem}
+.weak-item{display:flex;justify-content:space-between;align-items:center;padding:.4rem 0;border-bottom:1px solid var(--border);font-size:.82rem}
+.weak-item:last-child{border-bottom:none}
+.weak-bar{height:4px;border-radius:2px;margin-top:.2rem}
+
+/* ── REVIEW MODE ── */
+.review-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:.8rem}
+.rev-card{background:var(--card);border:1px solid var(--border);border-radius:8px;padding:.9rem;font-size:.82rem}
+.rev-q{color:var(--text);margin-bottom:.4rem;line-height:1.4;font-weight:500}
+.rev-a{color:var(--a2);font-family:var(--mono);font-size:.72rem}
+.rev-wrong{border-left:3px solid var(--bad)}
+.rev-right{border-left:3px solid var(--good)}
+
+/* ── SCROLLBAR ── */
+::-webkit-scrollbar{width:5px;height:5px}
+::-webkit-scrollbar-track{background:var(--bg)}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:3px}
+::-webkit-scrollbar-thumb:hover{background:var(--a1)}
+
+/* ── FOOTER ── */
+footer{border-top:1px solid var(--border);padding:1.5rem;text-align:center;font-family:var(--mono);font-size:.65rem;color:var(--muted)}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
+.section.active{animation:fadeIn .3s ease}
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">BIO VAULT</div>
+  <a href="#" onclick="switchTab('learn')" id="nav-learn">LEARN</a>
+  <a href="#" onclick="switchTab('species')" id="nav-species">VIP SPECIES</a>
+  <a href="#" onclick="switchTab('relationships')" id="nav-relationships">RELATIONSHIPS</a>
+  <a href="#" onclick="switchTab('plants')" id="nav-plants">PLANTS</a>
+  <a href="#" onclick="switchTab('conservation')" id="nav-conservation">CONSERVATION</a>
+  <a href="#" onclick="switchTab('quiz')" id="nav-quiz">QUIZ</a>
+  <a href="#" onclick="switchTab('stats')" id="nav-stats">MY STATS</a>
+</nav>
+
+<!-- HERO -->
+<div class="hero" id="heroSection">
+  <div class="hero-chip">UPSC Prelims · Scientific Learning Engine · v2.0</div>
+  <h1 class="hero-title">BIOLOGY<br>MEMORY VAULT</h1>
+  <p class="hero-sub">Built on Active Recall + Spaced Repetition science. 100+ questions, zero repeats per session. Every fact from your PDFs — Species, Plants, Relationships, Conservation.</p>
+  <div class="science-pills">
+    <div class="s-pill active">Active Recall</div>
+    <div class="s-pill active">Non-Repeating Quiz</div>
+    <div class="s-pill active">Weak Topic Tracker</div>
+    <div class="s-pill active">Pattern-Based Questions</div>
+    <div class="s-pill active">Memory Hooks</div>
+  </div>
+  <button class="btn" style="margin-top:.5rem" onclick="switchTab('quiz')">Start Quiz Now →</button>
+</div>
+
+<!-- TABS -->
+<div class="tabs">
+  <div class="tab active" id="tab-learn" onclick="switchTab('learn')">LEARN</div>
+  <div class="tab" id="tab-species" onclick="switchTab('species')">VIP SPECIES</div>
+  <div class="tab" id="tab-relationships" onclick="switchTab('relationships')">RELATIONSHIPS</div>
+  <div class="tab" id="tab-plants" onclick="switchTab('plants')">PLANTS</div>
+  <div class="tab" id="tab-conservation" onclick="switchTab('conservation')">CONSERVATION</div>
+  <div class="tab" id="tab-quiz" onclick="switchTab('quiz')">QUIZ ENGINE</div>
+  <div class="tab" id="tab-stats" onclick="switchTab('stats')">STATS</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SECTION: LEARN (Flashcards)
+══════════════════════════════════ -->
+<div class="section active" id="sec-learn">
+  <div class="sec-hd">
+    <h2>Flashcards — Tap to Reveal <span class="badge b-red">Animal Kingdom</span></h2>
+    <p>Click any card to reveal the memory trick. These are the <strong>trap names</strong> UPSC uses most.</p>
+  </div>
+  <div class="fact-grid" id="learnCards">
+    <!-- Trap List -->
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-yellow">⚠ TRAP</div></div>
+      <div class="fc-name">Hippocampus</div>
+      <div class="fc-common">Sea Horse 🐴</div>
+      <div class="fc-class">Osteichthyes — Bony Fish</div>
+      <div class="fc-trick">🧠 "Hippo lives on Campus in a tank — it's a FISH!" Male carries eggs in a pouch. Never lays eggs externally.</div>
+      <div class="fc-trap">⚠ UPSC TRAP: 'Horse' name → people think Mammalia or Reptilia. Answer = Osteichthyes (Fish).</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-yellow">⚠ TRAP</div></div>
+      <div class="fc-name">Aplysia</div>
+      <div class="fc-common">Sea Hare 🐰</div>
+      <div class="fc-class">Mollusca</div>
+      <div class="fc-trick">🧠 "Appu is soft and squishy = Mollusca (soft body). Not a mammal, not a rabbit!"</div>
+      <div class="fc-trap">⚠ Shell-less gastropod. Soft body = Mollusca hallmark. Ink gland for defense.</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-yellow">⚠ TRAP</div></div>
+      <div class="fc-name">Antedon</div>
+      <div class="fc-common">Sea Lily 🌸</div>
+      <div class="fc-class">Echinodermata</div>
+      <div class="fc-trick">🧠 "Anti-Don loves SPINES not flowers. Lily = Echinoderm = spiny-skinned animal."</div>
+      <div class="fc-trap">⚠ TRAP: 'Lily' sounds like a plant. It's an ANIMAL — starfish's relative. Spiny = Echinodermata.</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-yellow">⚠ TRAP</div></div>
+      <div class="fc-name">Cucumaria</div>
+      <div class="fc-common">Sea Cucumber 🥒</div>
+      <div class="fc-class">Echinodermata</div>
+      <div class="fc-trick">🧠 "Spiky cucumber = animal, not vegetable. Echinoderms are spiny."</div>
+      <div class="fc-trap">⚠ Not a vegetable. Marine invertebrate. Has tube feet. Related to starfish.</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-yellow">⚠ TRAP</div></div>
+      <div class="fc-name">Exocoetus</div>
+      <div class="fc-common">Flying Fish ✈</div>
+      <div class="fc-class">Osteichthyes — Bony Fish</div>
+      <div class="fc-trick">🧠 "Exo = Exit out of water. Exits water but NEVER exits fish class!"</div>
+      <div class="fc-trap">⚠ TRAP: 'Flying' → people think Aves (birds). Answer = Osteichthyes. Uses pectoral fins to glide.</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-yellow">⚠ TRAP</div></div>
+      <div class="fc-name">Limulus</div>
+      <div class="fc-common">King Crab 👑</div>
+      <div class="fc-class">Arthropoda — Living Fossil</div>
+      <div class="fc-trick">🧠 "Lambi Umar (Long Life) → Living Fossil. Crores of years old, still alive!"</div>
+      <div class="fc-trap">⚠ Not a true crab (Crustacea). It's Chelicerata under Arthropoda. "Living Fossil" keyword = Limulus.</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-yellow">⚠ TRAP</div></div>
+      <div class="fc-name">Ctenophora</div>
+      <div class="fc-common">Sea Walnut 🫀</div>
+      <div class="fc-class">Phylum Ctenophora</div>
+      <div class="fc-trick">🧠 "Cten = Comb. 8 rows of combs = Ctenophore. Sea Walnut glows at night!"</div>
+      <div class="fc-trap">⚠ Not a nut. Jelly-like bioluminescent animal. 8 comb plates for locomotion. No cnidoblasts (unlike Cnidaria).</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-yellow">⚠ TRAP</div></div>
+      <div class="fc-name">Ichthyophis</div>
+      <div class="fc-common">Limbless Amphibia 🐍</div>
+      <div class="fc-class">Amphibia — Caecilian</div>
+      <div class="fc-trick">🧠 "Ichchhadhari Naag looks like a snake — but it's a frog! Moist skin = Amphibia!"</div>
+      <div class="fc-trap">⚠ TRAP: Looks exactly like a snake/worm. It's an amphibian (Caecilian). No limbs but moist skin, lays eggs in moist soil.</div>
+    </div>
+    <!-- Unique Powers -->
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-red">⚡ POWER</div></div>
+      <div class="fc-name">Torpedo</div>
+      <div class="fc-common">Electric Ray ⚡</div>
+      <div class="fc-class">Chondrichthyes — Cartilaginous Fish</div>
+      <div class="fc-trick">🧠 "Torpedo missile = current (bijli). Electric organs stun prey."</div>
+      <div class="fc-trap">Note: Trygon has POISON sting — different fish! Torpedo = ELECTRIC, Trygon = POISON.</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-red">☠ POWER</div></div>
+      <div class="fc-name">Trygon</div>
+      <div class="fc-common">Sting Ray ☠</div>
+      <div class="fc-class">Chondrichthyes — Cartilaginous Fish</div>
+      <div class="fc-trick">🧠 "Try karna = Gone (mar jaoge). Zahar (poison) in the tail barb!"</div>
+      <div class="fc-trap">Note: Torpedo = Electric, Trygon = Poison. Don't mix these two. Both Chondrichthyes.</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-purple">✨ POWER</div></div>
+      <div class="fc-name">Pleurobrachia</div>
+      <div class="fc-common">Bioluminescent Comb Jelly ✨</div>
+      <div class="fc-class">Ctenophora</div>
+      <div class="fc-trick">🧠 "Pleuro = Pura ujala (full light). Glows in the dark ocean!"</div>
+      <div class="fc-trap">Bioluminescence = chemical light production. No electricity involved. Peaceful, non-stinging jelly.</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-red">💎 POWER</div></div>
+      <div class="fc-name">Pinctada</div>
+      <div class="fc-common">Pearl Oyster 💎</div>
+      <div class="fc-class">Mollusca — Bivalvia</div>
+      <div class="fc-trick">🧠 "Pink moti = Pearl. Pin-ctada = Pin-k = Pink Pearl!"</div>
+      <div class="fc-trap">Pearl forms when a foreign particle enters mantle cavity. Pearl = nacre layers around irritant.</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-teal">🌿 POWER</div></div>
+      <div class="fc-name">Locusta</div>
+      <div class="fc-common">Gregarious Pest (Locust) 🦗</div>
+      <div class="fc-class">Arthropoda — Insecta</div>
+      <div class="fc-trick">🧠 "Local bheed (crowd) = Gregarious locust swarm destroys crops!"</div>
+      <div class="fc-trap">Locusta migratoria = migratory locust. Swarms = gregarious phase. Solitary phase when alone.</div>
+    </div>
+    <!-- Exceptions -->
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-purple">❗ EXCEPTION</div></div>
+      <div class="fc-name">Ornithorhynchus</div>
+      <div class="fc-common">Platypus — Egg-laying Mammal 🥚</div>
+      <div class="fc-class">Mammalia — Prototheria</div>
+      <div class="fc-trick">🧠 "Ornith = bird (it has a duck bill). But it's a MAMMAL that lays eggs!"</div>
+      <div class="fc-trap">⚠ Classic exception: Mammal + Oviparous. Also has webbed feet, duck bill, venomous spur (male).</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-purple">❗ EXCEPTION</div></div>
+      <div class="fc-name">Crocodile</div>
+      <div class="fc-common">4-Chambered Heart ❤</div>
+      <div class="fc-class">Reptilia — Only Exception</div>
+      <div class="fc-trick">🧠 "Crocodile is the KING of reptiles — so it gets a 4-chamber heart like kings (mammals/birds)!"</div>
+      <div class="fc-trap">⚠ ALL other reptiles = 3-chambered heart. ONLY crocodile has 4 chambers. This is THE most important reptile exception.</div>
+    </div>
+    <!-- Organs -->
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-teal">🔬 ORGAN</div></div>
+      <div class="fc-name">Choanocytes</div>
+      <div class="fc-common">Collar Cells — Porifera 🧽</div>
+      <div class="fc-class">Phylum Porifera (Sponges)</div>
+      <div class="fc-trick">🧠 "Channi (छलनी) = filter = Choanocyte. Sponge ka filter system!"</div>
+      <div class="fc-trap">Also called collar cells. Create water current. Function = filter feeding + water transport.</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-teal">🔬 ORGAN</div></div>
+      <div class="fc-name">Malpighian Tubules</div>
+      <div class="fc-common">Excretory Organ — Arthropoda 🦗</div>
+      <div class="fc-class">Arthropoda (Insects)</div>
+      <div class="fc-trick">🧠 "Maal (waste) nikalta hai = Malpighian removes waste. Insect ka kidney!"</div>
+      <div class="fc-trap">Nephridia = Annelida (earthworm). Flame cells = Platyhelminthes. Malpighian = Arthropoda/Insects.</div>
+    </div>
+    <div class="fc" onclick="this.classList.toggle('revealed')">
+      <div class="fc-top"><div class="fc-tag b-teal">🔬 ORGAN</div></div>
+      <div class="fc-name">Radula</div>
+      <div class="fc-common">File-like feeding organ — Mollusca 🐌</div>
+      <div class="fc-class">Mollusca (Snail, Octopus)</div>
+      <div class="fc-trick">🧠 "Ragadna (रगड़ना) = Radula grinds food. Like a file/rasp."</div>
+      <div class="fc-trap">Absent in Bivalves (Oyster, Mussel). Present in Gastropods (snail) and Cephalopods (squid). Unique to Mollusca.</div>
+    </div>
+  </div>
+  <div style="text-align:center;margin-top:1.5rem">
+    <button class="btn btn-o" onclick="revealAll()">Reveal All Tricks</button>
+    <button class="btn btn-o" style="margin-left:.5rem" onclick="resetAll()">Reset Cards</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SECTION: VIP SPECIES
+══════════════════════════════════ -->
+<div class="section" id="sec-species">
+  <div class="sec-hd">
+    <h2>VIP Species <span class="badge b-red">CR</span><span class="badge b-yellow">EN</span><span class="badge b-green">VU</span></h2>
+    <p>Top 22 species from PYQ analysis. UPSC pattern: Habitat + Status + Special Feature.</p>
+  </div>
+  <div class="warn-box">⚠ UPSC Pattern: Questions usually give 3 statements about a species — habitat, IUCN status, special feature — and ask "which are correct?" Learn all 3 for each species.</div>
+  <div class="vip-grid">
+    <div class="vip cr">
+      <div class="vip-num">#01 · Critically Endangered</div>
+      <div class="vip-name">Ganges River Dolphin</div>
+      <div class="vip-sci">Platanista gangetica</div>
+      <div class="vip-tags"><span class="badge b-red">CR</span><span class="badge b-teal">National Aquatic Animal</span></div>
+      <div class="vip-body"><ul>
+        <li>Freshwater only — Ganga, Brahmaputra systems</li>
+        <li>Functionally blind — uses echolocation</li>
+        <li>Called "Susu" (sound it makes)</li>
+        <li>Schedule I of Wildlife Protection Act</li>
+      </ul></div>
+    </div>
+    <div class="vip cr">
+      <div class="vip-num">#02 · Critically Endangered</div>
+      <div class="vip-name">Great Indian Bustard</div>
+      <div class="vip-sci">Ardeotis nigriceps</div>
+      <div class="vip-tags"><span class="badge b-red">CR</span><span class="badge b-yellow">State Bird: Rajasthan</span></div>
+      <div class="vip-body"><ul>
+        <li>Rajasthan + Gujarat grasslands</li>
+        <li>Flagship species of grassland ecosystem</li>
+        <li>Threat: Power lines, habitat loss</li>
+        <li>Project Bustard: conservation breeding</li>
+        <li>Cannot take off quickly — runs first</li>
+      </ul></div>
+    </div>
+    <div class="vip cr">
+      <div class="vip-num">#03 · Critically Endangered</div>
+      <div class="vip-name">Gharial</div>
+      <div class="vip-sci">Gavialis gangeticus</div>
+      <div class="vip-tags"><span class="badge b-red">CR</span><span class="badge b-teal">Fish Eater Only</span></div>
+      <div class="vip-body"><ul>
+        <li>Chambal River (MP/Rajasthan) — main habitat</li>
+        <li>Eats ONLY fish — narrow snout</li>
+        <li>Male has "ghara" (pot) on snout</li>
+        <li>Cannot walk on land — only slide</li>
+        <li>National Chambal Sanctuary protects it</li>
+      </ul></div>
+    </div>
+    <div class="vip cr">
+      <div class="vip-num">#04 · Critically Endangered</div>
+      <div class="vip-name">Pygmy Hog</div>
+      <div class="vip-sci">Porcula salvania</div>
+      <div class="vip-tags"><span class="badge b-red">CR</span><span class="badge b-purple">World's Smallest Wild Pig</span></div>
+      <div class="vip-body"><ul>
+        <li>ONLY in Manas National Park, Assam</li>
+        <li>World's smallest and rarest wild pig</li>
+        <li>Tall grasslands (terai) habitat</li>
+        <li>Pygmy Hog Conservation Programme running</li>
+      </ul></div>
+    </div>
+    <div class="vip en">
+      <div class="vip-num">#05 · Endangered</div>
+      <div class="vip-name">Lion-tailed Macaque</div>
+      <div class="vip-sci">Macaca silenus</div>
+      <div class="vip-tags"><span class="badge b-yellow">EN</span><span class="badge b-teal">Western Ghats Endemic</span></div>
+      <div class="vip-body"><ul>
+        <li>ONLY in Western Ghats (Kerala, TN, Karnataka)</li>
+        <li>Silver-white mane around face</li>
+        <li>Rainforest canopy dweller</li>
+        <li>Umbrella species for Western Ghats</li>
+      </ul></div>
+    </div>
+    <div class="vip en">
+      <div class="vip-num">#06 · Endangered</div>
+      <div class="vip-name">Snow Leopard</div>
+      <div class="vip-sci">Panthera uncia</div>
+      <div class="vip-tags"><span class="badge b-yellow">EN</span><span class="badge b-purple">Ghost of the Mountains</span></div>
+      <div class="vip-body"><ul>
+        <li>Hemis National Park, Ladakh (India's largest park)</li>
+        <li>"Ghost of the mountains" — rarely seen</li>
+        <li>Project Snow Leopard launched 2009</li>
+        <li>Cannot roar — only chuff and moan</li>
+        <li>Tail as long as body — for balance</li>
+      </ul></div>
+    </div>
+    <div class="vip en">
+      <div class="vip-num">#07 · Endangered</div>
+      <div class="vip-name">Swamp Deer (Barasingha)</div>
+      <div class="vip-sci">Rucervus duvaucelii</div>
+      <div class="vip-tags"><span class="badge b-yellow">EN</span><span class="badge b-teal">Kanha + Kaziranga</span></div>
+      <div class="vip-body"><ul>
+        <li>Kanha (MP) — Hard ground subspecies</li>
+        <li>Kaziranga (Assam) — Soft ground subspecies</li>
+        <li>State animal of Madhya Pradesh</li>
+        <li>12+ tines on antlers = "Barah-singha"</li>
+      </ul></div>
+    </div>
+    <div class="vip en">
+      <div class="vip-num">#08 · Endangered</div>
+      <div class="vip-name">Dugong (Sea Cow)</div>
+      <div class="vip-sci">Dugong dugon</div>
+      <div class="vip-tags"><span class="badge b-yellow">EN</span><span class="badge b-teal">Marine Herbivore</span></div>
+      <div class="vip-body"><ul>
+        <li>Eats ONLY seagrass — marine herbivore</li>
+        <li>Dugong Conservation Reserve: Tamil Nadu</li>
+        <li>Mannar Gulf + Andaman waters</li>
+        <li>Closest land relative = ELEPHANT</li>
+        <li>NOT a whale or dolphin — Sirenia order</li>
+      </ul></div>
+    </div>
+    <div class="vip vu">
+      <div class="vip-num">#09 · Vulnerable</div>
+      <div class="vip-name">One-horned Rhinoceros</div>
+      <div class="vip-sci">Rhinoceros unicornis</div>
+      <div class="vip-tags"><span class="badge b-green">VU</span><span class="badge b-teal">Kaziranga Success Story</span></div>
+      <div class="vip-body"><ul>
+        <li>Kaziranga NP, Assam — 70%+ world population</li>
+        <li>India's biggest conservation success</li>
+        <li>Project Rhino / Indian Rhino Vision 2020</li>
+        <li>Single horn made of keratin (not bone)</li>
+        <li>Good swimmer, loves water</li>
+      </ul></div>
+    </div>
+    <div class="vip vu">
+      <div class="vip-num">#10 · Vulnerable</div>
+      <div class="vip-name">Asiatic Lion</div>
+      <div class="vip-sci">Panthera leo persica</div>
+      <div class="vip-tags"><span class="badge b-green">VU</span><span class="badge b-purple">Only in Gir</span></div>
+      <div class="vip-body"><ul>
+        <li>ONLY in Gir National Park, Gujarat</li>
+        <li>Only place in world outside Africa with wild lions</li>
+        <li>Smaller than African lion, belly fold present</li>
+        <li>State animal of Gujarat</li>
+        <li>Second home proposed: Kuno-Palpur (MP) — controversy</li>
+      </ul></div>
+    </div>
+    <div class="vip vu">
+      <div class="vip-num">#11 · Vulnerable</div>
+      <div class="vip-name">Olive Ridley Turtle</div>
+      <div class="vip-sci">Lepidochelys olivacea</div>
+      <div class="vip-tags"><span class="badge b-green">VU</span><span class="badge b-teal">Arribada Nesting</span></div>
+      <div class="vip-body"><ul>
+        <li>Gahirmatha Beach, Odisha — mass nesting</li>
+        <li>Arribada = mass synchronized nesting event</li>
+        <li>World's most abundant sea turtle</li>
+        <li>Rushikulya River mouth also a nesting site</li>
+      </ul></div>
+    </div>
+    <div class="vip vu">
+      <div class="vip-num">#12 · Vulnerable</div>
+      <div class="vip-name">Indian Wild Ass</div>
+      <div class="vip-sci">Equus hemionus khur</div>
+      <div class="vip-tags"><span class="badge b-green">VU</span><span class="badge b-yellow">Little Rann of Kutch</span></div>
+      <div class="vip-body"><ul>
+        <li>ONLY in Little Rann of Kutch, Gujarat</li>
+        <li>Saline desert (rann) specialist</li>
+        <li>Indian Wild Ass Sanctuary protects it</li>
+        <li>Called "Ghudkhar" locally</li>
+      </ul></div>
+    </div>
+    <div class="vip vu">
+      <div class="vip-num">#13 · Vulnerable</div>
+      <div class="vip-name">Black-necked Crane</div>
+      <div class="vip-sci">Grus nigricollis</div>
+      <div class="vip-tags"><span class="badge b-green">VU</span><span class="badge b-purple">Sacred in Buddhism</span></div>
+      <div class="vip-body"><ul>
+        <li>Changthang Plateau, Ladakh (breeding)</li>
+        <li>Sacred in Tibetan Buddhism</li>
+        <li>Only crane that breeds in high-altitude plateau</li>
+        <li>Winters in Arunachal Pradesh + Bhutan</li>
+      </ul></div>
+    </div>
+    <div class="vip en">
+      <div class="vip-num">#14 · Unique</div>
+      <div class="vip-name">Kharai Camel</div>
+      <div class="vip-sci">Camelus dromedarius</div>
+      <div class="vip-tags"><span class="badge b-teal">Swimming Camel</span><span class="badge b-yellow">Kutch Only</span></div>
+      <div class="vip-body"><ul>
+        <li>ONLY in Kutch, Gujarat</li>
+        <li>"Swimming Camel" — can swim 3km in sea</li>
+        <li>Eats mangroves (only camel to do so)</li>
+        <li>Critically endangered breed</li>
+      </ul></div>
+    </div>
+    <!-- Flora -->
+    <div class="vip plant">
+      <div class="vip-num">#15 · Flora — Eastern Ghats</div>
+      <div class="vip-name">Red Sanders</div>
+      <div class="vip-sci">Pterocarpus santalinus</div>
+      <div class="vip-tags"><span class="badge b-red">CR</span><span class="badge b-green">Eastern Ghats Endemic</span></div>
+      <div class="vip-body"><ul>
+        <li>ONLY in Eastern Ghats, Andhra Pradesh</li>
+        <li>Highly smuggled — "Pushpa" connections!</li>
+        <li>Red colored wood — used in furniture, medicine</li>
+        <li>CITES Appendix II — regulated trade</li>
+      </ul></div>
+    </div>
+    <div class="vip plant">
+      <div class="vip-num">#16 · Flora — Ladakh</div>
+      <div class="vip-name">Sea Buckthorn</div>
+      <div class="vip-sci">Hippophae rhamnoides</div>
+      <div class="vip-tags"><span class="badge b-green">Flora</span><span class="badge b-teal">Leh Berry</span></div>
+      <div class="vip-body"><ul>
+        <li>Found in Ladakh, Himachal, Uttarakhand</li>
+        <li>"Leh Berry" — nutritious juice made from it</li>
+        <li>Fixes nitrogen, prevents soil erosion</li>
+        <li>Used by DRDO for soldiers in cold regions</li>
+        <li>Grows at very high altitude</li>
+      </ul></div>
+    </div>
+    <div class="vip plant">
+      <div class="vip-num">#17 · Flora — Himalayas</div>
+      <div class="vip-name">Gucchi Mushroom</div>
+      <div class="vip-sci">Morchella esculenta</div>
+      <div class="vip-tags"><span class="badge b-yellow">Most Expensive</span><span class="badge b-purple">Cannot Be Cultivated</span></div>
+      <div class="vip-body"><ul>
+        <li>Himalayan forests — natural only</li>
+        <li>₹20,000–30,000/kg — world's costliest mushrooms</li>
+        <li>Cannot be artificially cultivated</li>
+        <li>Appears only after snowmelt — seasonal</li>
+        <li>Rich in Vitamin D and antioxidants</li>
+      </ul></div>
+    </div>
+    <div class="vip plant">
+      <div class="vip-num">#18 · Flora — Pan India</div>
+      <div class="vip-name">Neem</div>
+      <div class="vip-sci">Azadirachta indica</div>
+      <div class="vip-tags"><span class="badge b-green">Patent Controversy</span><span class="badge b-teal">Village Pharmacy</span></div>
+      <div class="vip-body"><ul>
+        <li>EU tried to patent neem's antifungal use — India contested</li>
+        <li>Azadirachtin = natural biopesticide</li>
+        <li>Called "Village Pharmacy" / "Wonder Tree"</li>
+        <li>UPSC focus: Patent issues + biodiversity</li>
+      </ul></div>
+    </div>
+    <!-- Concepts -->
+    <div class="vip en">
+      <div class="vip-num">#19 · Concept</div>
+      <div class="vip-name">Bio-indicators</div>
+      <div class="vip-sci">Environmental Health Markers</div>
+      <div class="vip-tags"><span class="badge b-teal">Concept</span></div>
+      <div class="vip-body"><ul>
+        <li>Lichens = air pollution indicator (SO₂ sensitive)</li>
+        <li>Frogs = water pollution indicator</li>
+        <li>Mayfly larvae = clean water indicator</li>
+        <li>Absence of lichens near city = high SO₂</li>
+      </ul></div>
+    </div>
+    <div class="vip en">
+      <div class="vip-num">#20 · Concept</div>
+      <div class="vip-name">Invasive Species</div>
+      <div class="vip-sci">Alien Species Threats</div>
+      <div class="vip-tags"><span class="badge b-red">Evil Quartet #3</span></div>
+      <div class="vip-body"><ul>
+        <li>Water Hyacinth (Eichhornia) — "Terror of Bengal"</li>
+        <li>Parthenium (Carrot Grass) — threatens crops</li>
+        <li>Prosopis juliflora — invaded arid regions</li>
+        <li>Lantana camara — forest invader</li>
+        <li>Nile Perch → killed 200 fish spp in Lake Victoria</li>
+      </ul></div>
+    </div>
+    <div class="vip plant">
+      <div class="vip-num">#21 · Concept</div>
+      <div class="vip-name">Blue Carbon</div>
+      <div class="vip-sci">Carbon Sequestration Ecosystems</div>
+      <div class="vip-tags"><span class="badge b-teal">Climate</span></div>
+      <div class="vip-body"><ul>
+        <li>Carbon stored in mangroves, seagrass, salt marshes</li>
+        <li>Stores 3–5x more carbon than tropical forests per area</li>
+        <li>India: Sundarbans = largest mangrove + blue carbon</li>
+        <li>UPSC: Blue carbon ≠ ocean carbon (specific ecosystems)</li>
+      </ul></div>
+    </div>
+    <div class="vip plant">
+      <div class="vip-num">#22 · Concept</div>
+      <div class="vip-name">Pollinators &amp; Symbiosis</div>
+      <div class="vip-sci">Co-evolutionary Relationships</div>
+      <div class="vip-tags"><span class="badge b-purple">2024 PYQ Topic</span></div>
+      <div class="vip-body"><ul>
+        <li>Fig + Wasp = obligate mutualism (2024 PYQ)</li>
+        <li>Bees pollinate 70% of human food crops</li>
+        <li>Colony Collapse Disorder threatens food security</li>
+        <li>Decline of pollinators = co-extinction cascade</li>
+      </ul></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SECTION: RELATIONSHIPS
+══════════════════════════════════ -->
+<div class="section" id="sec-relationships">
+  <div class="sec-hd">
+    <h2>Population Interactions <span class="badge b-red">2024 PYQ</span></h2>
+    <p>Chapter 13 — Fig+Wasp was 2024 UPSC question. These examples come directly in exam.</p>
+  </div>
+  <table class="t">
+    <thead><tr><th>Relationship</th><th>A</th><th>B</th><th>Logic</th><th>Trick</th></tr></thead>
+    <tbody>
+      <tr><td><span class="hl">Mutualism</span></td><td><span class="plus">+</span></td><td><span class="plus">+</span></td><td>Both benefit. Co-dependent.</td><td class="trick">"Ek duje ke liye (made for each other)"</td></tr>
+      <tr><td><span class="hl">Commensalism</span></td><td><span class="plus">+</span></td><td><span class="zero">0</span></td><td>One gains, other unaffected.</td><td class="trick">"Tere ghar khana khao, tujhe pata bhi na chale"</td></tr>
+      <tr><td><span class="hl">Parasitism</span></td><td><span class="plus">+</span></td><td><span class="minus">–</span></td><td>Parasite gains, host harmed (not killed).</td><td class="trick">"Seeti maar le — dhire dhire khata hai"</td></tr>
+      <tr><td><span class="hl">Predation</span></td><td><span class="plus">+</span></td><td><span class="minus">–</span></td><td>Predator kills prey.</td><td class="trick">"Sher aur hiran — ek ka pet, ek ki maut"</td></tr>
+      <tr><td><span class="hl">Competition</span></td><td><span class="minus">–</span></td><td><span class="minus">–</span></td><td>Both lose resources.</td><td class="trick">"Dono rote hain" (both suffer)</td></tr>
+      <tr><td><span class="hl">Amensalism</span></td><td><span class="minus">–</span></td><td><span class="zero">0</span></td><td>One harmed, other unaffected.</td><td class="trick">"Haathi ne chhoti cheenti ko ronda — chhoti ki maar, bade ko khabar nahi"</td></tr>
+    </tbody>
+  </table>
+  <div class="warn-box">⚠ KEY CONFUSION: Parasitism (+/–) vs Predation (+/–) — same signs! Difference: Parasite keeps host ALIVE (needs it). Predator KILLS prey. Mosquito = NOT parasite (drinks blood only for eggs, not survival).</div>
+
+  <div style="margin:1.5rem 0 .8rem;font-family:var(--display);font-size:1.2rem;font-weight:700;color:var(--a2)">Golden Examples — Ratta Maar Lo</div>
+  <table class="t">
+    <thead><tr><th>Pair</th><th>Type</th><th>UPSC Fact</th><th>Trick</th></tr></thead>
+    <tbody>
+      <tr><td><span class="hl">Fig Tree + Wasp</span></td><td><span class="plus">Mutualism</span></td><td>Wasp lays eggs in fig, pollinates it. Neither survives without the other. Co-evolution. <strong>2024 PYQ.</strong></td><td class="trick">"Pati-patni (husband-wife) = cannot live without each other"</td></tr>
+      <tr><td><span class="hl">Lichen (Fungus + Algae)</span></td><td><span class="plus">Mutualism</span></td><td>Algae makes food, Fungus gives shelter. Classic mutualism. Air pollution indicator.</td><td class="trick">"Ghar do, khana do — deal pakki"</td></tr>
+      <tr><td><span class="hl">Mycorrhizae (Fungi + Roots)</span></td><td><span class="plus">Mutualism</span></td><td>Fungus absorbs minerals, roots give sugar. Helps in nutrient-poor soil.</td><td class="trick">"Mineral exchange — business partnership"</td></tr>
+      <tr><td><span class="hl">Mediterranean Orchid + Bee</span></td><td><span class="plus">Mutualism (Deceit)</span></td><td>Orchid mimics female bee body. Male bee pollinates while "mating" with flower!</td><td class="trick">"Ullu bana diya bee ko!"</td></tr>
+      <tr><td><span class="hl">Orchid + Mango Branch</span></td><td><span class="zero">Commensalism</span></td><td>Orchid uses mango branch for support only. Doesn't steal food. Mango unaffected.</td><td class="trick">"Kiraaydaar (tenant) — just borrowed space"</td></tr>
+      <tr><td><span class="hl">Barnacles + Whale</span></td><td><span class="zero">Commensalism</span></td><td>Barnacles on whale skin get free transport. Whale doesn't benefit or suffer.</td><td class="trick">"Free Ola ride on whale's back!"</td></tr>
+      <tr><td><span class="hl">Cattle Egret + Cattle</span></td><td><span class="zero">Commensalism</span></td><td>Egret eats insects disturbed by cattle walking. Cattle unaffected.</td><td class="trick">"Begaar mein khaana" (food without effort)</td></tr>
+      <tr><td><span class="hl">Sea Anemone + Clown Fish</span></td><td><span class="zero">Commensalism</span></td><td>Clown fish hides in anemone's stinging tentacles for protection. Anemone unaffected.</td><td class="trick">"Nemo hides in sting = safe house!"</td></tr>
+      <tr><td><span class="hl">Cuscuta (Amarbel)</span></td><td><span class="minus">Parasitism</span></td><td>Lost own leaves and chlorophyll. Fully depends on host plant for food. Plant parasite.</td><td class="trick">"Amarbel = amar raho (host ka khana khaake)"</td></tr>
+      <tr><td><span class="hl">Koel + Crow</span></td><td><span class="minus">Brood Parasitism</span></td><td>Koel lays eggs in crow's nest. Crow raises koel chicks mistaking them as own.</td><td class="trick">"Koel = smart! Kaam karao doosre se"</td></tr>
+      <tr><td><span class="hl">Human Liver Fluke</span></td><td><span class="minus">Endoparasitism</span></td><td>Lives inside liver. Needs Snail + Fish as intermediate hosts to complete life cycle.</td><td class="trick">"Liver mein ghar = Endoparasite"</td></tr>
+      <tr><td><span class="hl">Nile Perch → Lake Victoria</span></td><td><span class="minus">Predation (Alien)</span></td><td>Introduced Nile Perch ate 200 native fish species to extinction. Alien species = disaster.</td><td class="trick">"Nile Perch = villain of Lake Victoria"</td></tr>
+      <tr><td><span class="hl">Starfish Pisaster</span></td><td>Keystone Species</td><td>Removed from ecosystem → 10+ species died. Maintains species diversity by controlling mussels.</td><td class="trick">"Keystone = ek hata, poora gira!"</td></tr>
+    </tbody>
+  </table>
+
+  <div class="warn-box">⚠ BIGGEST CONFUSION: Fig+Wasp (Mutualism) vs Orchid+Mango (Commensalism). KEY: Fig+Wasp = BOTH NEED EACH OTHER (co-evolution). Orchid just uses mango for space — mango doesn't need orchid at all.</div>
+
+  <div style="margin:1.5rem 0 .8rem;font-family:var(--display);font-size:1.2rem;font-weight:700;color:var(--a3)">Gause's Competitive Exclusion Principle</div>
+  <div class="info-box">Two species competing for the SAME resource cannot coexist indefinitely. The stronger one eliminates the weaker. <strong>Exception:</strong> Resource Partitioning — Warblers eat from different parts of same tree at different times to avoid competition.</div>
+</div>
+
+<!-- ══════════════════════════════════
+     SECTION: PLANTS
+══════════════════════════════════ -->
+<div class="section" id="sec-plants">
+  <div class="sec-hd">
+    <h2>Morphology of Flowering Plants <span class="badge b-yellow">Ch. 5</span></h2>
+    <p>Families, Root vs Stem traps, Edible parts — 2024 had Fabaceae question.</p>
+  </div>
+  <div style="margin-bottom:.8rem;font-family:var(--display);font-size:1.1rem;font-weight:700;color:var(--a4)">Plant Families (Khandaan)</div>
+  <table class="t">
+    <thead><tr><th>Family</th><th>Key Members</th><th>Use</th><th>Trick</th></tr></thead>
+    <tbody>
+      <tr style="border-left:3px solid var(--a1)">
+        <td><span class="hl">Fabaceae</span><br><small style="color:var(--muted)">Legumes</small></td>
+        <td>Gram (chana), Arhar, Moong, Soybean, Groundnut, Indigofera, Muliathi, Sesbania</td>
+        <td>Dal + Oil. Nitrogen fixation in soil.</td>
+        <td class="trick">"Fabulous dal-roti! Sab khane wale beej yahan hain."</td>
+      </tr>
+      <tr style="border-left:3px solid var(--a2)">
+        <td><span class="hl">Solanaceae</span><br><small style="color:var(--muted)">Potato Family</small></td>
+        <td>Potato, Tomato, Brinjal, Chilli, Tobacco, Belladonna, Ashwagandha</td>
+        <td>Sabzi + Nasha (Drug)</td>
+        <td class="trick">"So-la-na = So jaana (Ashwagandha/Tobacco!)"</td>
+      </tr>
+      <tr style="border-left:3px solid var(--a3)">
+        <td><span class="hl">Liliaceae</span><br><small style="color:var(--muted)">Lily Family</small></td>
+        <td>Tulip, Gloriosa, Aloe Vera, Asparagus, Colchicum</td>
+        <td>Ornamental + Medicine</td>
+        <td class="trick">"Lily = sundari (Tulip) but aloe lagati hai"</td>
+      </tr>
+      <tr style="border-left:3px solid var(--a4)">
+        <td><span class="hl">Brassicaceae</span><br><small style="color:var(--muted)">Mustard</small></td>
+        <td>Mustard (sarson), Cabbage, Cauliflower, Radish</td>
+        <td>Oil + Winter veg</td>
+        <td class="trick">"Brr = sardi = sardi ka khaana (winter food)"</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div style="margin:1.5rem 0 .8rem;font-family:var(--display);font-size:1.1rem;font-weight:700;color:var(--a1)">Root vs Stem Trap ⚠</div>
+  <div class="warn-box">⚠ MOST ASKED TRAP: Potato = STEM. Sweet Potato = ROOT. Remember: Stem has NODES and BUDS. Roots do not have buds (except adventitious).</div>
+  <table class="t">
+    <thead><tr><th>Name</th><th>Actually Is</th><th>Proof / Logic</th></tr></thead>
+    <tbody>
+      <tr><td><span class="hl">Potato (Aalu)</span></td><td><span style="color:var(--a3)">Underground Stem</span></td><td>Has 'eyes' = buds. Buds → only on stems!</td></tr>
+      <tr><td><span class="hl">Sweet Potato (Shakarkand)</span></td><td><span style="color:var(--a1)">Root (Adventitious)</span></td><td>No buds. Modified root stores food.</td></tr>
+      <tr><td><span class="hl">Ginger (Adrak)</span></td><td><span style="color:var(--a3)">Stem (Rhizome)</span></td><td>Has nodes + scaly leaves visible. Underground but stem.</td></tr>
+      <tr><td><span class="hl">Turmeric (Haldi)</span></td><td><span style="color:var(--a3)">Stem (Rhizome)</span></td><td>Same as ginger — rhizome. Has scale leaves.</td></tr>
+      <tr><td><span class="hl">Onion (Pyaz)</span></td><td><span style="color:var(--a3)">Stem (Bulb)</span></td><td>Compressed stem with fleshy scale leaves + terminal bud.</td></tr>
+      <tr><td><span class="hl">Carrot (Gajar)</span></td><td><span style="color:var(--a1)">Root (Tap root)</span></td><td>Modified tap root. No nodes. Grows directly down.</td></tr>
+      <tr><td><span class="hl">Turnip (Shalgam)</span></td><td><span style="color:var(--a1)">Root (Tap root)</span></td><td>Same as carrot. Modified tap root.</td></tr>
+      <tr><td><span class="hl">Colocasia (Arbi)</span></td><td><span style="color:var(--a3)">Stem (Corm)</span></td><td>Underground stem. Has terminal bud on top.</td></tr>
+      <tr><td><span class="hl">Rhizophora (Mangrove)</span></td><td><span style="color:var(--a2)">Pneumatophores (Respiratory Roots)</span></td><td>Roots grow UPWARD to breathe in waterlogged soil.</td></tr>
+    </tbody>
+  </table>
+
+  <div style="margin:1.5rem 0 .8rem;font-family:var(--display);font-size:1.1rem;font-weight:700;color:var(--a2)">Edible Parts of Fruits</div>
+  <table class="t">
+    <thead><tr><th>Fruit</th><th>Type</th><th>Edible Part</th><th>Trick</th></tr></thead>
+    <tbody>
+      <tr><td><span class="hl">Coconut (Nariyal)</span></td><td>Drupe</td><td>Endosperm (white gari + water)</td><td class="trick">"Endo = inside flesh"</td></tr>
+      <tr><td><span class="hl">Mango (Aam)</span></td><td>Drupe</td><td>Mesocarp (pulp / gudda)</td><td class="trick">"Meso = middle = mango pulp"</td></tr>
+      <tr><td><span class="hl">Apple / Pear</span></td><td>False Fruit (Pseudocarp)</td><td>Thalamus (NOT ovary! Ovary = core we throw)</td><td class="trick">"Apple = fake fruit (false) — thalamus swells up, not ovary"</td></tr>
+      <tr><td><span class="hl">Tomato / Grapes</span></td><td>Berry</td><td>Entire pericarp (all layers)</td><td class="trick">"Berry = eat everything"</td></tr>
+      <tr><td><span class="hl">Strawberry</span></td><td>False Fruit</td><td>Thalamus (red part) — actual fruits = tiny achenes on surface</td><td class="trick">"Tiny yellow dots = actual fruits. Red = thalamus"</td></tr>
+    </tbody>
+  </table>
+
+  <div style="margin:1.5rem 0 .8rem;font-family:var(--display);font-size:1.1rem;font-weight:700;color:var(--a3)">Phyllotaxy (Leaf Arrangement)</div>
+  <table class="t">
+    <thead><tr><th>Pattern</th><th>Meaning</th><th>Examples</th></tr></thead>
+    <tbody>
+      <tr><td><span class="hl">Alternate</span></td><td>One leaf per node, alternating sides</td><td>China Rose (Gudhal), Mustard, Sunflower</td></tr>
+      <tr><td><span class="hl">Opposite</span></td><td>Two leaves per node, facing each other</td><td>Calotropis (Aak), Guava (Amrood)</td></tr>
+      <tr><td><span class="hl">Whorled</span></td><td>3+ leaves in a cluster at one node</td><td>Alstonia</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════
+     SECTION: CONSERVATION
+══════════════════════════════════ -->
+<div class="section" id="sec-conservation">
+  <div class="sec-hd">
+    <h2>Biodiversity & Conservation <span class="badge b-red">Ch. 15</span></h2>
+    <p>Most scoring Environment chapter. In-situ vs Ex-situ trap is classic UPSC.</p>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:1rem;margin-bottom:1rem">
+    <div style="background:rgba(34,214,95,.04);border:1px solid rgba(34,214,95,.2);border-radius:10px;padding:1.2rem">
+      <div style="font-family:var(--display);font-size:1.4rem;font-weight:700;color:var(--good);margin-bottom:.3rem">In-situ</div>
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.8rem">Conservation in natural habitat</div>
+      <ul style="font-size:.82rem;list-style:none">
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">• National Parks (106 in India)</li>
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">• Wildlife Sanctuaries (551)</li>
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">• Biosphere Reserves (18)</li>
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">• Sacred Groves (Meghalaya — Khasi)</li>
+        <li style="padding:.3rem 0">• Biodiversity Hotspots</li>
+      </ul>
+    </div>
+    <div style="background:rgba(255,94,58,.04);border:1px solid rgba(255,94,58,.2);border-radius:10px;padding:1.2rem">
+      <div style="font-family:var(--display);font-size:1.4rem;font-weight:700;color:var(--a1);margin-bottom:.3rem">Ex-situ</div>
+      <div style="font-size:.75rem;color:var(--muted);margin-bottom:.8rem">Conservation outside natural habitat</div>
+      <ul style="font-size:.82rem;list-style:none">
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">• Zoological Parks (Zoo)</li>
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">• Botanical Gardens</li>
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">• Wildlife Safari Parks ⚠</li>
+        <li style="padding:.3rem 0;border-bottom:1px solid var(--border)">• Seed Banks</li>
+        <li style="padding:.3rem 0">• Cryopreservation (–196°C)</li>
+      </ul>
+    </div>
+  </div>
+  <div class="warn-box">⚠ TRAP: Wildlife Safari Parks = EX-SITU (not in-situ!). Animals are under human management. Sacred Groves = IN-SITU (real forest). This distinction comes every few years in UPSC.</div>
+
+  <div style="margin:1.5rem 0 .8rem;font-family:var(--display);font-size:1.1rem;font-weight:700;color:var(--bad)">Evil Quartet — 4 Causes of Biodiversity Loss</div>
+  <table class="t">
+    <thead><tr><th>#</th><th>Cause</th><th>Example</th><th>Scale</th></tr></thead>
+    <tbody>
+      <tr><td><span style="color:var(--bad);font-size:1.2rem;font-weight:700">1</span></td><td><span class="hl">Habitat Loss</span> — BIGGEST CAUSE</td><td>Amazon: 14% of land → now 6%. Soybean farming.</td><td>Global</td></tr>
+      <tr><td><span style="color:var(--bad);font-size:1.2rem;font-weight:700">2</span></td><td><span class="hl">Overexploitation</span></td><td>Passenger Pigeon, Steller's Sea Cow → hunted to extinction.</td><td>Species level</td></tr>
+      <tr><td><span style="color:var(--bad);font-size:1.2rem;font-weight:700">3</span></td><td><span class="hl">Alien Species Invasion</span></td><td>Nile Perch → 200 fish species in Lake Victoria. Water Hyacinth in India.</td><td>Ecosystem</td></tr>
+      <tr><td><span style="color:var(--bad);font-size:1.2rem;font-weight:700">4</span></td><td><span class="hl">Co-extinction</span></td><td>If Fig Wasp dies → Fig Tree dies → whole food chain collapses.</td><td>Chain reaction</td></tr>
+    </tbody>
+  </table>
+
+  <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:.75rem;margin:1.5rem 0">
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center">
+      <div style="font-family:var(--display);font-size:2rem;font-weight:800;color:var(--a2)">7M</div>
+      <div style="font-size:.72rem;color:var(--muted)">Species on Earth (Robert May)</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center">
+      <div style="font-family:var(--display);font-size:2rem;font-weight:800;color:var(--a2)">8.1%</div>
+      <div style="font-size:.72rem;color:var(--muted)">India's biodiversity (2.4% land)</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center">
+      <div style="font-family:var(--display);font-size:2rem;font-weight:800;color:var(--a2)">36</div>
+      <div style="font-size:.72rem;color:var(--muted)">Global Biodiversity Hotspots</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center">
+      <div style="font-family:var(--display);font-size:2rem;font-weight:800;color:var(--a2)">3</div>
+      <div style="font-size:.72rem;color:var(--muted)">Hotspots in India</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center">
+      <div style="font-family:var(--display);font-size:2rem;font-weight:800;color:var(--a2)">20%</div>
+      <div style="font-size:.72rem;color:var(--muted)">Amazon gives 20% Earth's O₂</div>
+    </div>
+    <div style="background:var(--card);border:1px solid var(--border);border-radius:8px;padding:1rem;text-align:center">
+      <div style="font-family:var(--display);font-size:1.5rem;font-weight:800;color:var(--a2)">S=CAᶻ</div>
+      <div style="font-size:.72rem;color:var(--muted)">Species-Area (von Humboldt)</div>
+    </div>
+  </div>
+
+  <table class="t">
+    <thead><tr><th>Summit</th><th>Year</th><th>Place</th><th>Goal</th></tr></thead>
+    <tbody>
+      <tr><td><span class="hl">Earth Summit (Rio)</span></td><td>1992</td><td>Rio de Janeiro, Brazil</td><td>Convention on Biological Diversity (CBD)</td></tr>
+      <tr><td><span class="hl">World Summit (WSSD)</span></td><td>2002</td><td>Johannesburg, S. Africa</td><td>Sustainable Development Goals</td></tr>
+      <tr><td><span class="hl">Nagoya Protocol</span></td><td>2010</td><td>Nagoya, Japan</td><td>Access and Benefit Sharing (ABS) of genetic resources</td></tr>
+      <tr><td><span class="hl">COP15 Kunming-Montreal</span></td><td>2022</td><td>Montreal, Canada</td><td>30x30 — Protect 30% land+sea by 2030</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<!-- ══════════════════════════════════
+     SECTION: QUIZ ENGINE
+══════════════════════════════════ -->
+<div class="section" id="sec-quiz">
+  <div class="sec-hd">
+    <h2>Quiz Engine <span class="badge b-purple">100+ Questions · No Repeats</span></h2>
+    <p>Scientific Active Recall system. Questions won't repeat in same session. New session = new random order.</p>
+  </div>
+  <div class="quiz-wrap">
+    <div class="quiz-hd">
+      <button class="qcat-btn active" onclick="setCategory('all')" id="cat-all">All Topics</button>
+      <button class="qcat-btn" onclick="setCategory('trap')" id="cat-trap">Trap Names</button>
+      <button class="qcat-btn" onclick="setCategory('species')" id="cat-species">VIP Species</button>
+      <button class="qcat-btn" onclick="setCategory('relationship')" id="cat-relationship">Relationships</button>
+      <button class="qcat-btn" onclick="setCategory('plants')" id="cat-plants">Plants</button>
+      <button class="qcat-btn" onclick="setCategory('conservation')" id="cat-conservation">Conservation</button>
+    </div>
+    <div class="quiz-box">
+      <div class="quiz-meta">
+        <div class="quiz-meta-left">Q <span id="qNum">1</span> of <span id="qTotal">?</span> &nbsp;|&nbsp; <span id="qCat" style="color:var(--a3)">ALL</span></div>
+        <div class="quiz-score-disp">Score: <span id="qScore">0</span> / <span id="qDone">0</span></div>
+      </div>
+      <div class="q-progress"><div class="q-progress-fill" id="qBar" style="width:0%"></div></div>
+      <div class="q-difficulty" id="qDiff"></div>
+      <div class="q-source" id="qSrc"></div>
+      <div class="q-text" id="qText">Select a category and start the quiz!</div>
+      <div class="opts" id="qOpts"></div>
+      <div class="q-fb" id="qFb"></div>
+      <div class="q-actions">
+        <button class="btn btn-skip" onclick="skipQ()">Skip →</button>
+        <div style="display:flex;gap:.5rem">
+          <button class="btn btn-o" id="reviewBtn" onclick="switchTab('stats')" style="display:none">View Stats</button>
+          <button class="btn" id="nextBtn" onclick="nextQ()" style="display:none">Next →</button>
+        </div>
+      </div>
+    </div>
+    <div style="text-align:center;margin-top:.8rem;font-family:var(--mono);font-size:.65rem;color:var(--muted)">
+      🧠 Scientific method: Answer before revealing. Wrong answers repeat later in session.
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════
+     SECTION: STATS
+══════════════════════════════════ -->
+<div class="section" id="sec-stats">
+  <div class="sec-hd">
+    <h2>My Performance Stats</h2>
+    <p>Track your weak topics. Focus revision time scientifically.</p>
+  </div>
+  <div class="stats-grid" id="statsGrid">
+    <div class="stat-box"><div class="stat-num" id="st-total">0</div><div class="stat-label">Total Attempted</div></div>
+    <div class="stat-box"><div class="stat-num" id="st-correct">0</div><div class="stat-label">Correct</div></div>
+    <div class="stat-box"><div class="stat-num" id="st-wrong">0</div><div class="stat-label">Wrong</div></div>
+    <div class="stat-box"><div class="stat-num" id="st-pct">0%</div><div class="stat-label">Accuracy</div></div>
+  </div>
+  <div style="font-family:var(--display);font-size:1rem;font-weight:700;margin-bottom:.8rem;color:var(--a1)">Weak Topics (Need Revision)</div>
+  <div class="weak-list" id="weakList"><div style="color:var(--muted);font-size:.82rem;padding:.5rem">Take the quiz first to see your weak topics.</div></div>
+  <div style="margin-top:1.5rem;font-family:var(--display);font-size:1rem;font-weight:700;margin-bottom:.8rem;color:var(--a3)">Wrong Answer Review</div>
+  <div class="review-grid" id="reviewGrid"><div style="color:var(--muted);font-size:.82rem">No data yet.</div></div>
+  <div style="margin-top:1.5rem">
+    <button class="btn btn-o" onclick="clearStats()">Clear All Stats</button>
+  </div>
+</div>
+
+<footer>UPSC Biology Vault v2.0 · NCERT Class 11 · Active Recall Engine · All 5 PDFs + PYQ Species Covered</footer>
+
+<script>
+// ══════════════════════════════════════════════════════════════
+// MASTER QUESTION BANK — 100+ questions, all patterns covered
+// ══════════════════════════════════════════════════════════════
+const ALL_QUESTIONS = [
+  // ── TRAP NAMES ──
+  {id:1,cat:'trap',diff:'Easy',src:'Animal Kingdom · Trap List',
+   q:"Hippocampus (Sea Horse) belongs to which classification?",
+   opts:["Reptilia","Amphibia","Osteichthyes","Chondrichthyes"],ans:2,
+   exp:"Sea Horse is a BONY FISH (Osteichthyes). TRAP: 'Horse' in name misleads. It's a fish with bony skeleton. Male carries eggs in a pouch."},
+  {id:2,cat:'trap',diff:'Easy',src:'Animal Kingdom · Trap List',
+   q:"Aplysia, commonly called Sea Hare, belongs to which phylum?",
+   opts:["Chordata","Arthropoda","Mollusca","Echinodermata"],ans:2,
+   exp:"Aplysia = Mollusca. It's a shell-less gastropod. Soft body = Mollusca. 'Hare' is just its common name — it's a sea snail!"},
+  {id:3,cat:'trap',diff:'Medium',src:'Animal Kingdom · Trap List',
+   q:"Antedon (Sea Lily) is an animal belonging to which phylum?",
+   opts:["Plantae","Cnidaria","Echinodermata","Porifera"],ans:2,
+   exp:"Antedon = Echinodermata. TRAP: 'Lily' sounds like a plant. It's an animal — feather star, cousin of starfish. Spiny skin = Echinodermata."},
+  {id:4,cat:'trap',diff:'Easy',src:'Animal Kingdom · Trap List',
+   q:"Cucumaria (Sea Cucumber) is classified as:",
+   opts:["Vegetable (Plantae)","Echinodermata","Mollusca","Annelida"],ans:1,
+   exp:"Cucumaria = Echinodermata. NOT a vegetable! Marine invertebrate with tube feet. Cucumber-shaped body but it's an animal."},
+  {id:5,cat:'trap',diff:'Medium',src:'Animal Kingdom · Trap List',
+   q:"Exocoetus, the Flying Fish, belongs to which class?",
+   opts:["Aves","Osteichthyes","Reptilia","Chondrichthyes"],ans:1,
+   exp:"Flying Fish = Osteichthyes (Bony Fish). TRAP: 'Flying' makes people think birds (Aves). It uses enlarged pectoral fins to glide, never leaves the fish class!"},
+  {id:6,cat:'trap',diff:'Medium',src:'Animal Kingdom · Trap List',
+   q:"Limulus (King Crab) is called a 'Living Fossil' and belongs to:",
+   opts:["Crustacea","Insecta","Chelicerata (Arthropoda)","Echinodermata"],ans:2,
+   exp:"Limulus = Arthropoda (Chelicerata). NOT a true crab (Crustacea). Unchanged for millions of years = Living Fossil. Trick: Lambi Umar = long life = Living Fossil."},
+  {id:7,cat:'trap',diff:'Hard',src:'Animal Kingdom · Trap List',
+   q:"Ctenophora (Sea Walnuts) differ from Cnidaria because they:",
+   opts:["Have cnidoblasts","Have comb plates for locomotion","Are sessile","Have exoskeleton"],ans:1,
+   exp:"Ctenophora have COMB PLATES (8 rows) for locomotion. Cnidaria have cnidoblasts (stinging cells). Ctenophores do NOT sting! They are bioluminescent."},
+  {id:8,cat:'trap',diff:'Hard',src:'Animal Kingdom · Trap List',
+   q:"Ichthyophis is a limbless organism that belongs to:",
+   opts:["Reptilia","Pisces","Amphibia","Mammalia"],ans:2,
+   exp:"Ichthyophis = Amphibia (Caecilian). TRAP: Looks exactly like a snake/worm. But it's an amphibian — moist skin, lays eggs in moist soil. 'Ichchhadhari Naag' of biology!"},
+  // ── UNIQUE POWERS ──
+  {id:9,cat:'trap',diff:'Medium',src:'Animal Kingdom · Unique Powers',
+   q:"Which fish has electric organs that can give electric shocks to stun prey?",
+   opts:["Trygon","Exocoetus","Torpedo","Hippocampus"],ans:2,
+   exp:"Torpedo = Electric organs. Trick: Torpedo missile = current (bijli). Trygon has POISON sting — don't mix these two!"},
+  {id:10,cat:'trap',diff:'Medium',src:'Animal Kingdom · Unique Powers',
+   q:"Trygon is known for which unique feature?",
+   opts:["Electric organ","Pearl formation","Poison sting in tail","Bioluminescence"],ans:2,
+   exp:"Trygon (Stingray) = Poison sting in tail barb. Trick: 'Try karna = Gone (mar jaoge).' Torpedo = electric, Trygon = poison — classic confusion!"},
+  {id:11,cat:'trap',diff:'Medium',src:'Animal Kingdom · Unique Powers',
+   q:"Pleurobrachia shows which remarkable property at night?",
+   opts:["Electric discharge","Colour change","Bioluminescence","Venomous sting"],ans:2,
+   exp:"Pleurobrachia = Bioluminescence (glows in dark). Belongs to Ctenophora. Uses chemical reactions (not electricity) to produce light. Trick: Pleuro = Pura ujala!"},
+  {id:12,cat:'trap',diff:'Easy',src:'Animal Kingdom · Unique Powers',
+   q:"Pinctada is economically important because it:",
+   opts:["Gives electric shock","Produces pearls","Is a gregarious pest","Changes colour"],ans:1,
+   exp:"Pinctada = Pearl Oyster. Produces pearls when a foreign particle enters its mantle cavity. Layers of nacre form around it. Trick: Pink moti = Pearl = Pinctada."},
+  {id:13,cat:'trap',diff:'Easy',src:'Animal Kingdom · Unique Powers',
+   q:"Locusta migratoria is called a 'Gregarious Pest' because it:",
+   opts:["Is solitary and nocturnal","Lives underground","Attacks crops in large swarms","Is an aquatic pest"],ans:2,
+   exp:"Locusta = Locust. Gregarious = lives in groups. Swarms of millions can destroy entire crops in hours. Trick: Local bheed (crowd) = Locust swarm."},
+  // ── EXCEPTIONS ──
+  {id:14,cat:'trap',diff:'Hard',src:'Animal Kingdom · Exceptions',
+   q:"Which of the following is an Oviparous Mammal?",
+   opts:["Bat","Whale","Platypus (Ornithorhynchus)","Dolphin"],ans:2,
+   exp:"Platypus = OVIPAROUS MAMMAL (lays eggs but is a mammal). Also has duck bill, webbed feet, venomous spur in males. A unique exception in Mammalia classification."},
+  {id:15,cat:'trap',diff:'Hard',src:'Animal Kingdom · Exceptions',
+   q:"Among reptiles, which organism has a 4-chambered heart like birds and mammals?",
+   opts:["Chameleon","King Cobra","Gecko","Crocodile"],ans:3,
+   exp:"CROCODILE is the ONLY reptile with a 4-chambered heart. All other reptiles (lizards, snakes, turtles) have 3-chambered hearts. This is THE most tested reptile exception."},
+  {id:16,cat:'trap',diff:'Medium',src:'Animal Kingdom · Exceptions',
+   q:"Which animals are called Homoiothermous (Warm-blooded)?",
+   opts:["All vertebrates","Reptiles and Amphibians","Only Fishes","Aves and Mammals only"],ans:3,
+   exp:"ONLY Aves (Birds) and Mammals are Warm-blooded (Homoiothermous). Reptiles, Amphibians, Fish are Cold-blooded (Poikilothermous). This is absolute — no exceptions."},
+  {id:17,cat:'trap',diff:'Medium',src:'Animal Kingdom · Exceptions',
+   q:"Sharks (Chondrichthyes) often show which reproductive feature unusual for fish?",
+   opts:["Oviparous only","Viviparous (direct birth)","External fertilization only","Parthenogenesis"],ans:1,
+   exp:"Many sharks are VIVIPAROUS — they give birth to live young. Unusual for fish! Most fish are oviparous (lay eggs). Sharks also have internal fertilization."},
+  // ── ORGANS ──
+  {id:18,cat:'trap',diff:'Medium',src:'Animal Kingdom · Organs',
+   q:"Choanocytes (Collar Cells) are found in which phylum and their function is:",
+   opts:["Cnidaria — stinging","Porifera — filter feeding","Arthropoda — excretion","Mollusca — locomotion"],ans:1,
+   exp:"Choanocytes = Porifera (Sponges). Function = filter water for food. Trick: Channi (छलनी) = filter = Choanocyte. They create water current through the sponge body."},
+  {id:19,cat:'trap',diff:'Medium',src:'Animal Kingdom · Organs',
+   q:"Malpighian Tubules are the excretory organs of which group?",
+   opts:["Annelida","Platyhelminthes","Arthropoda (Insects)","Echinodermata"],ans:2,
+   exp:"Malpighian Tubules = Arthropoda (Insects). Work like kidneys. Trick: Maal (waste) = Malpighian. Annelids have Nephridia. Platyhelminthes have Flame Cells."},
+  {id:20,cat:'trap',diff:'Easy',src:'Animal Kingdom · Organs',
+   q:"Radula is a file-like feeding organ found in which phylum?",
+   opts:["Porifera","Cnidaria","Echinodermata","Mollusca"],ans:3,
+   exp:"Radula = Mollusca. Used to scrape/grind food. Trick: Ragadna (रगड़ना) = Radula. ABSENT in Bivalves (oyster, clam). Present in snails, octopus, squid."},
+  {id:21,cat:'trap',diff:'Hard',src:'Animal Kingdom · Organs',
+   q:"Cnidoblasts (Stinging cells) are found in which phylum and what is their role?",
+   opts:["Porifera — filter food","Cnidaria — capture prey by stinging","Mollusca — locomotion","Ctenophora — locomotion"],ans:1,
+   exp:"Cnidoblasts = Cnidaria (jellyfish, hydra). Used to STING and immobilize prey. Trick: C-Needle (सुई) = Cnidoblast. Ctenophora have Comb Plates (NOT cnidoblasts)."},
+
+  // ── VIP SPECIES ──
+  {id:22,cat:'species',diff:'Easy',src:'Golden Species · VIP Animals',
+   q:"India's National Aquatic Animal is:",
+   opts:["Dugong","Ganges River Dolphin","Olive Ridley Turtle","One-horned Rhino"],ans:1,
+   exp:"Ganges River Dolphin = India's National Aquatic Animal. Found ONLY in freshwater (Ganga-Brahmaputra). Functionally blind, uses echolocation. Called 'Susu'."},
+  {id:23,cat:'species',diff:'Easy',src:'Golden Species · VIP Animals',
+   q:"Great Indian Bustard is the state bird of which state?",
+   opts:["Gujarat","Madhya Pradesh","Rajasthan","Andhra Pradesh"],ans:2,
+   exp:"Great Indian Bustard = State Bird of Rajasthan. Critically Endangered. Grassland specialist. Threat: power line collisions. 'Godawan' in local language."},
+  {id:24,cat:'species',diff:'Medium',src:'Golden Species · VIP Animals',
+   q:"Gharial (Gavialis gangeticus) is MAINLY found in:",
+   opts:["Ganga at Varanasi","Chambal River","Brahmaputra","Godavari"],ans:1,
+   exp:"Gharial = Chambal River (MP/Rajasthan) mainly. Critically Endangered. Eats ONLY fish (narrow snout). Male has 'ghara' on snout. Cannot walk on land."},
+  {id:25,cat:'species',diff:'Medium',src:'Golden Species · VIP Animals',
+   q:"Which animal is called the 'Ghost of the Mountains' and is found in Hemis National Park?",
+   opts:["Asiatic Lion","Indian Wild Ass","Snow Leopard","Swamp Deer"],ans:2,
+   exp:"Snow Leopard = 'Ghost of the Mountains.' Hemis National Park, Ladakh. Project Snow Leopard launched 2009. Cannot roar — only chuffs. Tail as long as body."},
+  {id:26,cat:'species',diff:'Medium',src:'Golden Species · VIP Animals',
+   q:"The Asiatic Lion exists in the wild ONLY in:",
+   opts:["Ranthambore, Rajasthan","Gir National Park, Gujarat","Kaziranga, Assam","Corbett, Uttarakhand"],ans:1,
+   exp:"Asiatic Lion = ONLY in Gir NP, Gujarat. Only wild lions outside Africa. Debate about second home at Kuno-Palpur (MP). Smaller than African lion with belly fold."},
+  {id:27,cat:'species',diff:'Easy',src:'Golden Species · VIP Animals',
+   q:"Olive Ridley Turtle is famous for 'Arribada' at which beach?",
+   opts:["Marina Beach, Chennai","Juhu Beach, Mumbai","Gahirmatha Beach, Odisha","Kovalam, Kerala"],ans:2,
+   exp:"Olive Ridley = Gahirmatha Beach, Odisha. Arribada = mass synchronized nesting (thousands at once). Also nests at Rushikulya river mouth. Most abundant sea turtle."},
+  {id:28,cat:'species',diff:'Medium',src:'Golden Species · VIP Animals',
+   q:"Dugong is classified under which order, making its closest land relative an elephant?",
+   opts:["Cetacea","Sirenia","Perissodactyla","Proboscidea"],ans:1,
+   exp:"Dugong = Order Sirenia. Closest land relative = ELEPHANT (not whale/dolphin!). Marine herbivore — eats ONLY seagrass. Dugong Conservation Reserve in Tamil Nadu."},
+  {id:29,cat:'species',diff:'Hard',src:'Golden Species · VIP Animals',
+   q:"Pygmy Hog (world's smallest wild pig) is found ONLY in:",
+   opts:["Gir National Park","Manas National Park, Assam","Kaziranga, Assam","Nagarhole, Karnataka"],ans:1,
+   exp:"Pygmy Hog = ONLY in Manas National Park, Assam. Critically Endangered. World's smallest and rarest wild pig. Needs tall terai grasslands."},
+  {id:30,cat:'species',diff:'Medium',src:'Golden Species · VIP Animals',
+   q:"The 'Kharai Camel' is unique because it:",
+   opts:["Lives in Thar desert","Can swim in sea and eats mangroves","Is found in Ladakh","Is the largest camel breed"],ans:1,
+   exp:"Kharai Camel = 'Swimming Camel' of Kutch, Gujarat. Can swim 3km in seawater. Eats mangroves. Only camel breed to do this. Critically endangered breed."},
+  {id:31,cat:'species',diff:'Medium',src:'Golden Species · VIP Animals',
+   q:"Lion-tailed Macaque is endemic to which region?",
+   opts:["Eastern Ghats","Himalayan foothills","Western Ghats","Andaman Islands"],ans:2,
+   exp:"Lion-tailed Macaque = Western Ghats endemic. Endangered. Silver-white mane around face. Rainforest canopy species. Found in Kerala, TN, Karnataka."},
+  {id:32,cat:'species',diff:'Hard',src:'Golden Species · VIP Animals',
+   q:"Which is India's most important conservation success story for a megafauna?",
+   opts:["Tiger — Project Tiger","One-horned Rhino — Kaziranga","Asiatic Lion — Gir","Elephant — Project Elephant"],ans:1,
+   exp:"One-horned Rhino at Kaziranga is THE biggest conservation success. From near extinction to 2,600+ now. 70%+ of world's one-horned rhinos in Kaziranga."},
+  {id:33,cat:'species',diff:'Medium',src:'Golden Species · Flora',
+   q:"Red Sanders is endemic to which region and is protected under CITES?",
+   opts:["Western Ghats, Kerala","Himalaya, Uttarakhand","Eastern Ghats, Andhra Pradesh","Deccan Plateau"],ans:2,
+   exp:"Red Sanders = Eastern Ghats, Andhra Pradesh. CITES Appendix II. Highly smuggled wood. Red colour used in furniture and medicine. 'Pushpa' movie reference!"},
+  {id:34,cat:'species',diff:'Easy',src:'Golden Species · Flora',
+   q:"Sea Buckthorn (Hippophae rhamnoides) found in Ladakh is also known as:",
+   opts:["Kashmir Berry","Leh Berry","Himalayan Rose","Hill Fruit"],ans:1,
+   exp:"Sea Buckthorn = 'Leh Berry'. Found in Ladakh and high Himalayas. Used by DRDO for soldiers. Nutritious juice. Fixes nitrogen and prevents soil erosion."},
+  {id:35,cat:'species',diff:'Medium',src:'Golden Species · Flora',
+   q:"Gucchi mushroom is unique because:",
+   opts:["It grows underwater","It cannot be artificially cultivated and costs ₹20,000+/kg","It is poisonous","It grows in deserts"],ans:1,
+   exp:"Gucchi (Morchella) = World's most expensive mushrooms. Cannot be cultivated artificially. Grows only after Himalayan snowmelt. ₹20,000–30,000/kg seasonal harvest."},
+  {id:36,cat:'species',diff:'Hard',src:'Golden Species · Concepts',
+   q:"Lichens are used as bio-indicators for:",
+   opts:["Water pollution","Soil pH","Air pollution (SO₂)","Radiation levels"],ans:2,
+   exp:"Lichens = Air pollution bio-indicators. Very sensitive to SO₂ (sulfur dioxide). Absence of lichens near cities = high pollution. Frogs indicate water pollution."},
+  {id:37,cat:'species',diff:'Medium',src:'Golden Species · Concepts',
+   q:"Water Hyacinth (Eichhornia crassipes) is also called:",
+   opts:["Gift of Amazon","Terror of Bengal","Killer of Seas","Death Weed"],ans:1,
+   exp:"Water Hyacinth = 'Terror of Bengal.' Invasive alien species that covers water bodies, blocks sunlight, depletes oxygen. Native to South America. Major pest in India."},
+  {id:38,cat:'species',diff:'Hard',src:'Golden Species · Concepts',
+   q:"'Blue Carbon' refers to carbon stored in:",
+   opts:["Ocean water","Fossil fuels underground","Coastal ecosystems like mangroves and seagrass","Deep sea sediments"],ans:2,
+   exp:"Blue Carbon = carbon in mangroves, seagrass, salt marshes. Stores 3-5x more carbon per area than tropical forests. Sundarbans = India's biggest blue carbon ecosystem."},
+  {id:39,cat:'species',diff:'Medium',src:'Golden Species · VIP Animals',
+   q:"Black-necked Crane is sacred in which religion and breeds in which Indian region?",
+   opts:["Hinduism, Rajasthan","Buddhism, Ladakh (Changthang)","Jainism, Gujarat","Islam, Kashmir"],ans:1,
+   exp:"Black-necked Crane = Sacred in Tibetan Buddhism. Breeds in Changthang Plateau, Ladakh. Only crane to breed at high altitude. Winters in Arunachal Pradesh."},
+  {id:40,cat:'species',diff:'Easy',src:'Golden Species · VIP Animals',
+   q:"One-horned Rhinoceros horn is made of:",
+   opts:["Bone","Ivory","Keratin","Calcium"],ans:2,
+   exp:"Rhino horn = Keratin (same protein as human nails and hair). NOT bone or ivory. This is why it has no medicinal value despite poaching. Major reason for illegal trade."},
+
+  // ── RELATIONSHIPS ──
+  {id:41,cat:'relationship',diff:'Easy',src:'Organisms & Populations · Ch 13',
+   q:"In Fig Tree + Wasp relationship, the type of interaction is:",
+   opts:["Commensalism","Mutualism","Parasitism","Amensalism"],ans:1,
+   exp:"Fig + Wasp = MUTUALISM (+/+). Wasp lays eggs in fig, pollinates it in return. Co-evolution — neither can survive without the other. THIS WAS 2024 UPSC PYQ!"},
+  {id:42,cat:'relationship',diff:'Easy',src:'Organisms & Populations · Ch 13',
+   q:"Orchid growing on a mango tree branch without harming it is an example of:",
+   opts:["Mutualism","Parasitism","Commensalism","Competition"],ans:2,
+   exp:"Orchid + Mango = COMMENSALISM (+/0). Orchid gets support, mango unaffected. KEY DIFFERENCE from Fig+Wasp: Orchid doesn't NEED mango. Fig+Wasp are obligate (can't live without each other)."},
+  {id:43,cat:'relationship',diff:'Medium',src:'Organisms & Populations · Ch 13',
+   q:"Barnacles attaching to a whale's skin is an example of:",
+   opts:["Mutualism","Commensalism","Parasitism","Predation"],ans:1,
+   exp:"Barnacles + Whale = COMMENSALISM. Barnacles get free transport. Whale unaffected. Not mutualism because whale gets NO benefit. Not parasitism because whale is not harmed."},
+  {id:44,cat:'relationship',diff:'Medium',src:'Organisms & Populations · Ch 13',
+   q:"Cuscuta (Amarbel) lost its leaves and chlorophyll. What type of interaction is this?",
+   opts:["Mutualism","Commensalism","Parasitism","Competition"],ans:2,
+   exp:"Cuscuta = Plant Parasite (+/–). Lost own food-making ability. Fully depends on host. Trick: 'Amarbel = amar raho host ka khana khaake.' Classic plant parasitism example."},
+  {id:45,cat:'relationship',diff:'Hard',src:'Organisms & Populations · Ch 13',
+   q:"Koel laying eggs in crow's nest is called:",
+   opts:["Mutualism","Brood Parasitism","Commensalism","Amensalism"],ans:1,
+   exp:"Koel + Crow = BROOD PARASITISM (type of parasitism). Koel deceives crow into raising koel chicks. Crow is harmed (wastes energy raising wrong species). Koel benefits."},
+  {id:46,cat:'relationship',diff:'Medium',src:'Organisms & Populations · Ch 13',
+   q:"Lichen is a mutualistic relationship between:",
+   opts:["Bacteria and Algae","Fungus and Algae","Two species of bacteria","Virus and Fungi"],ans:1,
+   exp:"Lichen = Fungus + Algae (Mutualism). Algae photosynthesizes food. Fungus provides shelter and absorbs water. Also an air pollution bio-indicator (sensitive to SO₂)."},
+  {id:47,cat:'relationship',diff:'Hard',src:'Organisms & Populations · Ch 13',
+   q:"Female mosquito drinking blood — what type of interaction is this according to NCERT?",
+   opts:["Parasitism","Predation","Commensalism","NOT considered parasitism by NCERT"],ans:3,
+   exp:"Female mosquito = NOT a parasite per NCERT! She drinks blood ONLY for egg development, not for survival. A true parasite needs host for ongoing survival. This is a classic exam trick."},
+  {id:48,cat:'relationship',diff:'Hard',src:'Organisms & Populations · Ch 13',
+   q:"Gause's Competitive Exclusion Principle states that:",
+   opts:["Two species always help each other","Two species competing for the same niche cannot coexist indefinitely","All species can coexist in any ecosystem","Larger species always wins competition"],ans:1,
+   exp:"Gause's Principle: Two species with SAME niche cannot coexist — stronger eliminates weaker. Exception: Resource Partitioning (Warblers eat from different tree parts at different times)."},
+  {id:49,cat:'relationship',diff:'Medium',src:'Organisms & Populations · Ch 13',
+   q:"Prickly Pear Cactus was controlled in Australia using which method?",
+   opts:["Pesticide spraying","Burning","Introduction of a Moth (Biological Control)","Manual removal"],ans:2,
+   exp:"Prickly Pear Cactus (invasive in Australia) was controlled by introducing Cactoblastis Moth — a natural predator. Classic Biological Control example. Chemical methods had failed."},
+  {id:50,cat:'relationship',diff:'Hard',src:'Organisms & Populations · Ch 13',
+   q:"Starfish Pisaster is called a 'Keystone Species' because:",
+   opts:["It is very large","Its removal caused 10+ species to die","It feeds everything","It is endangered"],ans:1,
+   exp:"Pisaster (starfish) = Keystone Species. When removed from ecosystem, 10+ species went extinct because it controlled mussel populations and maintained biodiversity. Keystone = critical role despite small size."},
+  {id:51,cat:'relationship',diff:'Medium',src:'Organisms & Populations · Ch 13',
+   q:"Mycorrhizal fungi have which relationship with plant roots?",
+   opts:["Parasitism — fungi harm roots","Mutualism — fungi give minerals, roots give sugar","Commensalism — fungi benefit only","Amensalism — roots harm fungi"],ans:1,
+   exp:"Mycorrhizae = Mutualism. Fungi absorbs phosphorus and minerals from soil, roots provide sugar (carbohydrates). Critical for plants in nutrient-poor soils like forests."},
+  {id:52,cat:'relationship',diff:'Hard',src:'Organisms & Populations · Ch 13',
+   q:"Mediterranean Orchid mimics a female bee to achieve pollination. This is an example of:",
+   opts:["Parasitism","Co-extinction","Sexual Deceit (Mutualism via deception)","Commensalism"],ans:2,
+   exp:"Mediterranean Orchid = Sexual Deceit. Orchid LOOKS like a female bee. Male bee tries to mate with it → accidentally pollinates the flower. Mutualism achieved through deception!"},
+  {id:53,cat:'relationship',diff:'Medium',src:'Organisms & Populations · Age Pyramids',
+   q:"An Urn-shaped age pyramid for a country indicates:",
+   opts:["Growing population","Stable population","Declining population","Explosive population growth"],ans:2,
+   exp:"Urn-shaped = DECLINING population. Few young (bottom narrow), many old (top wide). Example: Japan, Germany. Population is shrinking. Opposite of India's triangular pyramid."},
+  {id:54,cat:'relationship',diff:'Easy',src:'Organisms & Populations · Age Pyramids',
+   q:"India's age pyramid is triangular (wide base) which indicates:",
+   opts:["Declining population","Stable population","Expanding (growing) population","Zero growth population"],ans:2,
+   exp:"Triangular = EXPANDING population. Many children (wide base) = future growth. India, Nigeria have this shape. Bell-shaped = stable (USA). Urn = declining (Japan)."},
+
+  // ── PLANTS ──
+  {id:55,cat:'plants',diff:'Easy',src:'Plant Morphology · Ch 5',
+   q:"Potato (Aalu) is actually a modified:",
+   opts:["Tap Root","Adventitious Root","Underground Stem (Tuber)","Rhizome"],ans:2,
+   exp:"Potato = Underground STEM. Evidence: 'Eyes' are buds, and ONLY stems have buds! Sweet Potato = Root. This confusion is THE most asked morphology question."},
+  {id:56,cat:'plants',diff:'Medium',src:'Plant Morphology · Ch 5',
+   q:"Sweet Potato (Shakarkand) is a modified:",
+   opts:["Stem (tuber)","Adventitious Root","Tap Root","Rhizome"],ans:1,
+   exp:"Sweet Potato = ADVENTITIOUS ROOT (modified root). NO buds visible. Stores starch. KEY: Potato = Stem (has eyes/buds). Sweet Potato = Root (no buds). Classic UPSC trap pair."},
+  {id:57,cat:'plants',diff:'Medium',src:'Plant Morphology · Ch 5',
+   q:"Ginger (Adrak) and Turmeric (Haldi) are underground but they are actually:",
+   opts:["Tap roots","Adventitious roots","Stems (Rhizomes)","Bulbs"],ans:2,
+   exp:"Ginger and Turmeric = RHIZOMES (underground stems). Evidence: They have nodes, internodes, and scaly leaves visible. Stems can be underground! Carrot = tap root (true root)."},
+  {id:58,cat:'plants',diff:'Medium',src:'Plant Morphology · Ch 5',
+   q:"Apple is called a 'False Fruit' because what we eat is:",
+   opts:["The ovary wall","The seed","The Thalamus (not the ovary)","The endosperm"],ans:2,
+   exp:"Apple = False Fruit (Pseudocarp). We eat the THALAMUS (fleshy receptacle). The actual fruit is the core we throw away! Mango = True fruit (we eat mesocarp = ovary wall)."},
+  {id:59,cat:'plants',diff:'Hard',src:'Plant Morphology · Ch 5',
+   q:"In Coconut (Drupe), what part do we actually eat?",
+   opts:["Mesocarp","Epicarp","Endosperm","Thalamus"],ans:2,
+   exp:"Coconut = we eat ENDOSPERM (the white gari and coconut water). In Mango (also Drupe) = Mesocarp (pulp). In Apple (False Fruit) = Thalamus. All three are different!"},
+  {id:60,cat:'plants',diff:'Medium',src:'Plant Morphology · Ch 5',
+   q:"Which plant family includes Potato, Tomato, Brinjal AND Tobacco?",
+   opts:["Fabaceae","Liliaceae","Solanaceae","Brassicaceae"],ans:2,
+   exp:"Solanaceae = Potato family. Includes Potato, Tomato, Brinjal, Chilli, Tobacco, Belladonna, Ashwagandha. 'Sabzi aur nasha (vegetables and drugs)' family. Trick: So-la-na = So jaana!"},
+  {id:61,cat:'plants',diff:'Easy',src:'Plant Morphology · Ch 5',
+   q:"Pulses like Gram (Chana), Arhar, Moong AND Groundnut belong to which family?",
+   opts:["Solanaceae","Brassicaceae","Liliaceae","Fabaceae"],ans:3,
+   exp:"Fabaceae = Legume family. All dals + groundnut + soybean. Also Indigofera (dye), Muliathi (medicine), Sesbania. Key feature: Nitrogen fixation in soil through root nodules."},
+  {id:62,cat:'plants',diff:'Hard',src:'Plant Morphology · Ch 5',
+   q:"Vexillary aestivation (special petal arrangement in flower buds) is characteristic of which family?",
+   opts:["Solanaceae","Fabaceae (Pea family)","Liliaceae","Brassicaceae"],ans:1,
+   exp:"Vexillary aestivation = FABACEAE (Pea/Legume family). One large posterior petal (vexillum) wraps around two wing petals and two keel petals. Specific to this family."},
+  {id:63,cat:'plants',diff:'Medium',src:'Plant Morphology · Ch 5',
+   q:"Calotropis (Aak) and Guava show which type of phyllotaxy (leaf arrangement)?",
+   opts:["Alternate","Whorled","Opposite","Decussate"],ans:2,
+   exp:"Calotropis + Guava = OPPOSITE phyllotaxy (two leaves per node, facing each other). Alternate = one leaf per node (China Rose, Mustard). Whorled = 3+ leaves at one node (Alstonia)."},
+  {id:64,cat:'plants',diff:'Hard',src:'Plant Morphology · Ch 5',
+   q:"Zygomorphic flower symmetry means the flower can be divided equally by:",
+   opts:["Any plane","Only one plane (bilateral symmetry)","No plane","Only three planes"],ans:1,
+   exp:"Zygomorphic = Bilateral symmetry (like human face). Can be cut equally by ONE plane only. Examples: Pea, Bean, Cassia, Gulmohar. Actinomorphic = Radial (like pizza, any cut equal)."},
+  {id:65,cat:'plants',diff:'Medium',src:'Plant Morphology · Ch 5',
+   q:"Pneumatophores are found in Rhizophora (mangrove) — what are they?",
+   opts:["Underground food storage roots","Roots that grow UPWARD for breathing","Roots that fix nitrogen","Roots that absorb water only"],ans:1,
+   exp:"Pneumatophores = Respiratory/Breathing roots that grow UPWARD out of waterlogged/muddy soil to absorb oxygen. Found in mangroves. Pneu = breath (like pneumonia)."},
+  {id:66,cat:'plants',diff:'Hard',src:'Plant Morphology · Ch 5',
+   q:"Axile placentation (ovule arrangement in ovary) is found in:",
+   opts:["Mustard and Argemone","Sunflower and Marigold","Tomato, Lemon, China Rose","Pea and Bean"],ans:2,
+   exp:"Axile placentation = ovules attached to central axis in multi-chambered ovary. Tomato, Lemon, China Rose. Parietal = ovules on wall (Mustard). Basal = single ovule at base (Sunflower)."},
+  {id:67,cat:'plants',diff:'Medium',src:'Plant Morphology · Ch 5',
+   q:"Aloe Vera, Asparagus, and Tulip all belong to which plant family?",
+   opts:["Solanaceae","Fabaceae","Liliaceae","Brassicaceae"],ans:2,
+   exp:"Liliaceae = Lily family. Includes Aloe Vera (medicine), Asparagus (vegetable), Tulip and Gloriosa (ornamental), Colchicum (source of Colchicine drug). 'Beauty and medicine' family."},
+
+  // ── CONSERVATION ──
+  {id:68,cat:'conservation',diff:'Easy',src:'Biodiversity & Conservation · Ch 15',
+   q:"Wildlife Safari Parks are classified as which type of conservation?",
+   opts:["In-situ (on-site)","Both in-situ and ex-situ","Ex-situ (off-site)","Neither"],ans:2,
+   exp:"⚠ TRAP! Wildlife Safari Parks = EX-SITU (NCERT classification). Animals under human management despite being 'outdoor.' Sacred Groves = IN-SITU. This trap repeats in exams!"},
+  {id:69,cat:'conservation',diff:'Easy',src:'Biodiversity & Conservation · Ch 15',
+   q:"Sacred Groves (like Meghalaya's Khasi Hills) are classified as:",
+   opts:["Ex-situ conservation","In-situ conservation","Both","Neither"],ans:1,
+   exp:"Sacred Groves = IN-SITU conservation. They ARE the forest — natural habitat protection by local communities. Contrast: Zoo/Safari Park = ex-situ (human managed)."},
+  {id:70,cat:'conservation',diff:'Medium',src:'Biodiversity & Conservation · Ch 15',
+   q:"According to the 'Evil Quartet', what is the BIGGEST cause of biodiversity loss globally?",
+   opts:["Overexploitation","Alien Species Invasion","Co-extinction","Habitat Loss"],ans:3,
+   exp:"Habitat Loss = #1 biggest cause (Evil Quartet). Amazon: 14% → 6% of land. Soybean farming, urbanization. UPSC note: If asked biggest/primary cause = ALWAYS Habitat Loss."},
+  {id:71,cat:'conservation',diff:'Medium',src:'Biodiversity & Conservation · Ch 15',
+   q:"Passenger Pigeon and Steller's Sea Cow became extinct due to which cause in the Evil Quartet?",
+   opts:["Habitat Loss","Co-extinction","Overexploitation","Alien Species"],ans:2,
+   exp:"Passenger Pigeon + Steller's Sea Cow = OVEREXPLOITATION (excess hunting/killing). Both hunted to extinction by humans for food and fur. Classic examples of human-caused extinction."},
+  {id:72,cat:'conservation',diff:'Medium',src:'Biodiversity & Conservation · Ch 15',
+   q:"Nile Perch introduced in Lake Victoria caused what kind of damage?",
+   opts:["Water pollution","Extinction of 200 native fish species (Alien Invasion)","Habitat loss","Co-extinction"],ans:1,
+   exp:"Nile Perch in Lake Victoria = ALIEN SPECIES INVASION. Ate 200+ native fish species to extinction. Classic example of how introducing one species can collapse an entire ecosystem."},
+  {id:73,cat:'conservation',diff:'Hard',src:'Biodiversity & Conservation · Ch 15',
+   q:"If Fig Wasp goes extinct, Fig Tree also dies out. This demonstrates:",
+   opts:["Overexploitation","Habitat Loss","Co-extinction","Alien Species Invasion"],ans:2,
+   exp:"Co-extinction: When one species in a mutualistic/dependent relationship goes extinct, its partner also dies. Fig + Wasp are obligate mutualists — neither survives without the other."},
+  {id:74,cat:'conservation',diff:'Medium',src:'Biodiversity & Conservation · Ch 15',
+   q:"Cryopreservation used in ex-situ conservation involves storing gametes at:",
+   opts:["0°C","–20°C","–80°C","–196°C (liquid nitrogen)"],ans:3,
+   exp:"Cryopreservation = storing cells/gametes at –196°C in liquid nitrogen. Used for preserving genetic material of endangered species indefinitely. Part of ex-situ conservation."},
+  {id:75,cat:'conservation',diff:'Easy',src:'Biodiversity & Conservation · Data',
+   q:"How many Biodiversity Hotspots exist globally?",
+   opts:["18","25","36","50"],ans:2,
+   exp:"36 Biodiversity Hotspots globally (updated count). India has 4: Western Ghats+Sri Lanka, Indo-Burma, Himalaya, Sundaland. These are areas with high endemic species AND high threat level."},
+  {id:76,cat:'conservation',diff:'Medium',src:'Biodiversity & Conservation · Data',
+   q:"India has 2.4% of world's land but what % of world's biodiversity?",
+   opts:["2.4%","4.5%","8.1%","12%"],ans:2,
+   exp:"India has 8.1% of world's biodiversity on just 2.4% of land. This disproportionate biodiversity makes India a 'mega-diverse country.' One of 17 mega-diverse countries globally."},
+  {id:77,cat:'conservation',diff:'Hard',src:'Biodiversity & Conservation · Data',
+   q:"The Species-Area Relationship formula (S = CAᶻ) was given by:",
+   opts:["Charles Darwin","Robert May","Paul Ehrlich","Alexander von Humboldt"],ans:3,
+   exp:"Species-Area Relationship = Alexander von Humboldt. Formula: S = CAᶻ (log scale gives straight line). More area = more species, but not linearly. Z value 0.1-0.2 for small islands."},
+  {id:78,cat:'conservation',diff:'Medium',src:'Biodiversity & Conservation · Data',
+   q:"Amazon Rainforest is called 'Lungs of the Planet' because:",
+   opts:["It has the most animals","It produces 20% of Earth's oxygen","It is the largest ecosystem","It has most rivers"],ans:1,
+   exp:"Amazon = Lungs of the Planet. Produces 20% of Earth's oxygen. Now threatened (only 6% of land from original 14%). Cutting Amazon = directly reducing Earth's oxygen supply."},
+  {id:79,cat:'conservation',diff:'Hard',src:'Biodiversity & Conservation · Concepts',
+   q:"The 'Rivet Popper Hypothesis' by Paul Ehrlich compares species to:",
+   opts:["Bricks of a building","Rivets in an airplane","Threads in a cloth","Cells in a body"],ans:1,
+   exp:"Paul Ehrlich's Rivet Popper: Each species = a rivet in an airplane. Remove too many = plane falls. Remove 'wing rivet' (key/keystone species) = instant crash. Biodiversity loss = removing rivets."},
+  {id:80,cat:'conservation',diff:'Medium',src:'Biodiversity & Conservation · Summits',
+   q:"The Earth Summit (1992) where Convention on Biological Diversity (CBD) was signed, was held in:",
+   opts:["Johannesburg, S. Africa","Stockholm, Sweden","Rio de Janeiro, Brazil","Nairobi, Kenya"],ans:2,
+   exp:"Earth Summit 1992 = Rio de Janeiro, Brazil. Convention on Biological Diversity (CBD) signed. 2002 = World Summit on Sustainable Development at Johannesburg. Don't mix these!"},
+  {id:81,cat:'conservation',diff:'Hard',src:'Biodiversity & Conservation · Summits',
+   q:"Nagoya Protocol (2010) deals with:",
+   opts:["Carbon emissions","Access and Benefit Sharing of genetic resources","Ocean pollution","Deforestation"],ans:1,
+   exp:"Nagoya Protocol (2010, Japan) = Access and Benefit Sharing (ABS). Countries must share benefits from genetic resources fairly with local communities. Under CBD framework."},
+  {id:82,cat:'conservation',diff:'Hard',src:'Biodiversity & Conservation · Concepts',
+   q:"Rauwolfia vomitoria (from Himalaya) is an example of which type of diversity?",
+   opts:["Species diversity","Ecosystem diversity","Genetic diversity","Ecological diversity"],ans:2,
+   exp:"Rauwolfia = Genetic Diversity example. Same species from different Himalayan ranges has different potency of Reserpine (BP drug). Same species, different genes = Genetic Diversity."},
+  {id:83,cat:'conservation',diff:'Medium',src:'Biodiversity & Conservation',
+   q:"Which ecosystem stores carbon as 'Blue Carbon'?",
+   opts:["Coral reefs","Mangroves, Seagrass, Salt marshes","Tropical rainforests","Desert ecosystems"],ans:1,
+   exp:"Blue Carbon = Mangroves + Seagrass + Salt Marshes. Store 3-5x more carbon per area than terrestrial forests. India's Sundarbans = biggest mangrove. Critical for climate change mitigation."},
+
+  // ── MIXED / ADVANCED ──
+  {id:84,cat:'trap',diff:'Hard',src:'Animal Kingdom — Advanced',
+   q:"Which of these has an open circulatory system?",
+   opts:["Earthworm (Annelida)","Cockroach (Arthropoda)","Frog (Amphibia)","Shark (Chondrichthyes)"],ans:1,
+   exp:"Cockroach (Arthropoda) = Open circulatory system (blood is not in vessels, fills body cavity). Earthworm, Frog, Shark = Closed circulatory system (blood stays in vessels)."},
+  {id:85,cat:'trap',diff:'Hard',src:'Animal Kingdom — Advanced',
+   q:"Which organism is the ONLY invertebrate known to have a closed vascular system?",
+   opts:["Earthworm","Cockroach","Pila (snail)","Hydra"],ans:0,
+   exp:"Earthworm (Annelida) has a CLOSED vascular system among invertebrates. Blood stays in vessels. Cockroach and most invertebrates = open. Earthworm is exception in invertebrates."},
+  {id:86,cat:'plants',diff:'Hard',src:'Plant Morphology — Advanced',
+   q:"Colchicine (used in genetics research and cancer treatment) is derived from which plant?",
+   opts:["Aloe Vera","Tulip","Colchicum (Liliaceae)","Tobacco"],ans:2,
+   exp:"Colchicine = from Colchicum autumnale (Liliaceae family). Used to induce polyploidy in plants. Also used in gout treatment. Liliaceae family importance beyond just ornamentals."},
+  {id:87,cat:'conservation',diff:'Hard',src:'Conservation — Advanced',
+   q:"'30x30' target refers to which global biodiversity goal?",
+   opts:["Reduce 30% pollution by 2030","Protect 30% of land and sea by 2030","Plant 30 billion trees by 2030","Reduce 30 invasive species by 2030"],ans:1,
+   exp:"30x30 = Kunming-Montreal Global Biodiversity Framework (COP15, 2022). Target: Protect 30% of Earth's land and ocean by 2030. Successor to Aichi Biodiversity Targets."},
+  {id:88,cat:'relationship',diff:'Hard',src:'Organisms & Populations — Advanced',
+   q:"Resource Partitioning allows species to coexist despite competition by:",
+   opts:["Eliminating the weaker species","Using different parts of the same resource at different times","Forming mutualistic bonds","Becoming parasitic"],ans:1,
+   exp:"Resource Partitioning = coexistence solution for Competitive Exclusion. Warblers (birds) live in same tree but feed at different heights/times → avoid direct competition. Niche differentiation."},
+  {id:89,cat:'species',diff:'Medium',src:'Golden Species — Connections',
+   q:"The 'Dugong Conservation Reserve' is located in which state?",
+   opts:["Kerala","Andhra Pradesh","Tamil Nadu","Odisha"],ans:2,
+   exp:"Dugong Conservation Reserve = Tamil Nadu (Palk Bay / Mannar Gulf area). Dugong eats only seagrass. Closest relative is elephant (Order Sirenia). IUCN = Vulnerable."},
+  {id:90,cat:'species',diff:'Hard',src:'Golden Species — Connections',
+   q:"Which project was launched specifically for Snow Leopard conservation in India?",
+   opts:["Project Tiger (2009)","Project Snow Leopard (2009)","Integrated Development of Wildlife Habitats","Snow Leopard Preserve Act"],ans:1,
+   exp:"Project Snow Leopard launched 2009 by India. Covers Ladakh, Himachal Pradesh, Uttarakhand, Sikkim, Arunachal Pradesh. Snow leopard = Vulnerable in IUCN. 'Ghost of Mountains.'"},
+  {id:91,cat:'conservation',diff:'Medium',src:'Biodiversity Conservation',
+   q:"Which biosphere reserves are UNESCO World Network Biosphere Reserves from India?",
+   opts:["All 18 Indian biosphere reserves","Only National Parks","Only 12 of 18 are UNESCO recognized","Only Tiger Reserves"],ans:2,
+   exp:"India has 18 Biosphere Reserves total. Of these, 12 are recognized under UNESCO's World Network of Biosphere Reserves (as of 2023). Examples: Nilgiri, Sundarbans, Pachmarhi, Khangchendzonga."},
+  {id:92,cat:'trap',diff:'Medium',src:'Animal Kingdom',
+   q:"Which of these animals is an Endothermic (warm-blooded) vertebrate?",
+   opts:["Frog","Python","Crocodile","Pigeon"],ans:3,
+   exp:"Pigeon (Aves) = warm-blooded (endothermic/homoiothermous). Frog, Python, Crocodile = cold-blooded (ectothermic/poikilothermous). Only Birds and Mammals are warm-blooded."},
+  {id:93,cat:'plants',diff:'Medium',src:'Plant Morphology',
+   q:"Sunflower and Marigold show which type of placentation?",
+   opts:["Axile","Parietal","Marginal","Basal"],ans:3,
+   exp:"Sunflower + Marigold = BASAL placentation. One ovule attached at the base of ovary. Axile = Tomato, Lemon (central axis). Parietal = Mustard (on walls). Marginal = Pea (on margins)."},
+  {id:94,cat:'relationship',diff:'Medium',src:'Organisms & Populations',
+   q:"Sea Anemone and Clown Fish (Nemo) demonstrate which ecological relationship?",
+   opts:["Mutualism","Parasitism","Commensalism","Competition"],ans:2,
+   exp:"Sea Anemone + Clown Fish = COMMENSALISM. Fish hides in anemone's poisonous tentacles for protection. Anemone is completely unaffected. Only fish benefits = commensalism not mutualism."},
+  {id:95,cat:'conservation',diff:'Hard',src:'Biodiversity',
+   q:"India has how many Hotspots among the global Biodiversity Hotspots?",
+   opts:["2","3","4","5"],ans:2,
+   exp:"India has 4 Biodiversity Hotspots: (1) Western Ghats + Sri Lanka, (2) Indo-Burma, (3) Himalaya, (4) Sundaland (includes Nicobar Islands). Earlier count was 3, now updated to 4."},
+  {id:96,cat:'trap',diff:'Hard',src:'Animal Kingdom',
+   q:"Which statement about Chondrichthyes (cartilaginous fish) is CORRECT?",
+   opts:["All are oviparous","They have a swim bladder","They lack scales","They have cartilaginous skeleton instead of bony"],ans:3,
+   exp:"Chondrichthyes = Cartilaginous skeleton (NOT bony). No swim bladder (they sink if they stop swimming). Placoid scales (not absent). Many are viviparous. Sharks, rays = Chondrichthyes."},
+  {id:97,cat:'plants',diff:'Easy',src:'Plant Morphology',
+   q:"China Rose (Gudhal/Hibiscus) belongs to which family and shows which phyllotaxy?",
+   opts:["Solanaceae, opposite","Malvaceae, alternate","Liliaceae, whorled","Fabaceae, alternate"],ans:1,
+   exp:"China Rose = Malvaceae family, Alternate phyllotaxy. Also: Axile placentation. Used as example for multiple terms. 'Epicalyx' = extra whorl of bracts below calyx — characteristic of Malvaceae."},
+  {id:98,cat:'species',diff:'Hard',src:'Golden Species',
+   q:"Swamp Deer (Barasingha) has TWO subspecies with different adaptations. The Kanha subspecies walks on:",
+   opts:["Soft boggy ground","Hard dry ground","Both equally","Water surface"],ans:1,
+   exp:"Kanha Barasingha = Hard Ground subspecies (adapted to dry forest floors). Kaziranga Barasingha = Soft Ground subspecies (adapted to swampy/boggy ground). 'Barasingh' = 12 tines on antler."},
+  {id:99,cat:'conservation',diff:'Medium',src:'Biodiversity',
+   q:"Which of the following is NOT an example of in-situ conservation?",
+   opts:["National Park","Biosphere Reserve","Botanical Garden","Sacred Grove"],ans:2,
+   exp:"Botanical Garden = EX-SITU conservation (plants maintained outside natural habitat under human care). National Park, Biosphere Reserve, Sacred Grove = IN-SITU (natural habitat protection)."},
+  {id:100,cat:'trap',diff:'Easy',src:'Animal Kingdom',
+   q:"Which organism is called a 'Living Fossil' and is related to horseshoe crabs?",
+   opts:["Coelacanth fish","Limulus (King Crab)","Nautilus","Crocodile"],ans:1,
+   exp:"Limulus (King Crab) = Living Fossil. Has barely changed in 450 million years. Arthropoda (Chelicerata). Blue copper-based blood used in medical testing for bacterial toxins. 'Lambi Umar!'"},
+  {id:101,cat:'plants',diff:'Hard',src:'Plant Morphology',
+   q:"Ashwagandha and Belladonna (medicinal) belong to which plant family?",
+   opts:["Fabaceae","Liliaceae","Solanaceae","Apiaceae"],ans:2,
+   exp:"Ashwagandha + Belladonna = SOLANACEAE. Same family as Potato, Tomato, Brinjal, Tobacco. 'Sabzi + nasha + dawa' family! Solanaceae is one of the most economically important plant families."},
+  {id:102,cat:'conservation',diff:'Medium',src:'Biodiversity',
+   q:"Eichhornia crassipes (Water Hyacinth) is an example of which type of biodiversity threat?",
+   opts:["Habitat Loss","Overexploitation","Alien Species Invasion","Co-extinction"],ans:2,
+   exp:"Water Hyacinth = Alien Species Invasion. Native to South America, introduced to India. Covers water bodies, blocks sunlight, depletes O₂, kills native aquatic species. 'Terror of Bengal.'"},
+];
+
+// ══════════════════════════════════════════════════════════════
+// QUIZ ENGINE STATE
+// ══════════════════════════════════════════════════════════════
+let quizState = {
+  category: 'all',
+  pool: [],         // questions remaining this session
+  wrongPool: [],    // wrong questions to repeat
+  answered: false,
+  current: null,
+  sessionScore: 0,
+  sessionDone: 0,
+  totalAsked: 0,
+};
+
+let stats = JSON.parse(localStorage.getItem('upsc_bio_stats') || '{"total":0,"correct":0,"wrong":0,"cats":{},"wrongReview":[]}');
+
+function shuffle(arr) {
+  let a = [...arr];
+  for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}
+  return a;
+}
+
+function setCategory(cat) {
+  quizState.category = cat;
+  document.querySelectorAll('.qcat-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('cat-'+cat).classList.add('active');
+  initQuizSession();
+}
+
+function initQuizSession() {
+  let filtered = quizState.category === 'all' ? ALL_QUESTIONS : ALL_QUESTIONS.filter(q=>q.cat===quizState.category);
+  quizState.pool = shuffle(filtered);
+  quizState.wrongPool = [];
+  quizState.sessionScore = 0;
+  quizState.sessionDone = 0;
+  quizState.totalAsked = 0;
+  loadNextQ();
+}
+
+function loadNextQ() {
+  // If pool empty but wrongPool has items, refill from wrongPool
+  if(quizState.pool.length === 0 && quizState.wrongPool.length > 0) {
+    quizState.pool = shuffle(quizState.wrongPool);
+    quizState.wrongPool = [];
+    document.getElementById('qText').innerHTML = '<em style="color:var(--a4)">📚 Reviewing your wrong answers...</em>';
+    setTimeout(loadNextQ, 1200);
+    return;
+  }
+  if(quizState.pool.length === 0) {
+    showQuizComplete();
+    return;
+  }
+  quizState.current = quizState.pool.shift();
+  quizState.answered = false;
+  quizState.totalAsked++;
+
+  let total = quizState.category === 'all' ? ALL_QUESTIONS.length : ALL_QUESTIONS.filter(q=>q.cat===quizState.category).length;
+  document.getElementById('qNum').textContent = quizState.sessionDone + 1;
+  document.getElementById('qTotal').textContent = total;
+  document.getElementById('qCat').textContent = quizState.category.toUpperCase();
+  document.getElementById('qScore').textContent = quizState.sessionScore;
+  document.getElementById('qDone').textContent = quizState.sessionDone;
+  document.getElementById('qBar').style.width = (quizState.sessionDone/total*100)+'%';
+  
+  const diffColors = {Easy:'color:var(--good)',Medium:'color:var(--a4)',Hard:'color:var(--bad)'};
+  document.getElementById('qDiff').innerHTML = `<span style="${diffColors[quizState.current.diff]||''}">● ${quizState.current.diff}</span>`;
+  document.getElementById('qSrc').textContent = '📌 ' + quizState.current.src;
+  document.getElementById('qText').textContent = quizState.current.q;
+  document.getElementById('qFb').className = 'q-fb';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('reviewBtn').style.display = 'none';
+
+  let optsHtml = '';
+  quizState.current.opts.forEach((opt,i) => {
+    optsHtml += `<button class="opt" onclick="selectAns(${i})">${opt}</button>`;
+  });
+  document.getElementById('qOpts').innerHTML = optsHtml;
+}
+
+function selectAns(idx) {
+  if(quizState.answered) return;
+  quizState.answered = true;
+  quizState.sessionDone++;
+  const q = quizState.current;
+  const btns = document.querySelectorAll('.opt');
+  btns.forEach(b=>b.disabled=true);
+  
+  const fb = document.getElementById('qFb');
+  const isCorrect = idx === q.ans;
+  
+  if(isCorrect) {
+    quizState.sessionScore++;
+    btns[idx].classList.add('correct');
+    fb.className = 'q-fb ok show';
+    fb.innerHTML = '✓ Correct! ' + q.exp;
+    stats.correct++;
+  } else {
+    btns[idx].classList.add('wrong');
+    btns[q.ans].classList.add('correct');
+    fb.className = 'q-fb fail show';
+    fb.innerHTML = `✗ Wrong. Correct: <strong>${q.opts[q.ans]}</strong><br><br>${q.exp}`;
+    quizState.wrongPool.push(q); // add to repeat pool
+    stats.wrong++;
+    // Store wrong for review
+    stats.wrongReview = stats.wrongReview || [];
+    stats.wrongReview.unshift({q:q.q, a:q.opts[q.ans], cat:q.cat});
+    if(stats.wrongReview.length > 20) stats.wrongReview.pop();
+  }
+  
+  stats.total++;
+  stats.cats = stats.cats || {};
+  stats.cats[q.cat] = stats.cats[q.cat] || {total:0,correct:0};
+  stats.cats[q.cat].total++;
+  if(isCorrect) stats.cats[q.cat].correct++;
+  
+  document.getElementById('qScore').textContent = quizState.sessionScore;
+  document.getElementById('qDone').textContent = quizState.sessionDone;
+  
+  localStorage.setItem('upsc_bio_stats', JSON.stringify(stats));
+  document.getElementById('nextBtn').style.display = 'inline-block';
+}
+
+function nextQ() { loadNextQ(); }
+function skipQ() { quizState.sessionDone++; loadNextQ(); }
+
+function showQuizComplete() {
+  let total = quizState.category === 'all' ? ALL_QUESTIONS.length : ALL_QUESTIONS.filter(q=>q.cat===quizState.category).length;
+  let pct = Math.round(quizState.sessionScore/quizState.sessionDone*100) || 0;
+  let msg = pct>=80 ? '🎉 Excellent! Ready for UPSC!' : pct>=60 ? '👍 Good. Revise weak topics.' : '📚 Need more practice. Review wrong answers.';
+  document.getElementById('qText').innerHTML = `<strong>Session Complete!</strong><br>Score: ${quizState.sessionScore}/${quizState.sessionDone} (${pct}%)<br><br>${msg}`;
+  document.getElementById('qOpts').innerHTML = '';
+  document.getElementById('qFb').className = 'q-fb';
+  document.getElementById('qBar').style.width = '100%';
+  document.getElementById('nextBtn').style.display = 'none';
+  document.getElementById('reviewBtn').style.display = 'inline-block';
+  document.getElementById('reviewBtn').textContent = 'Start New Session →';
+  document.getElementById('reviewBtn').onclick = ()=>initQuizSession();
+}
+
+// ── STATS PAGE ──
+function updateStats() {
+  document.getElementById('st-total').textContent = stats.total;
+  document.getElementById('st-correct').textContent = stats.correct;
+  document.getElementById('st-wrong').textContent = stats.wrong;
+  document.getElementById('st-pct').textContent = stats.total ? Math.round(stats.correct/stats.total*100)+'%' : '0%';
+  
+  // Weak topics
+  let weakHtml = '';
+  const cats = {trap:'Trap Names',species:'VIP Species',relationship:'Relationships',plants:'Plants',conservation:'Conservation'};
+  Object.entries(stats.cats||{}).sort((a,b)=>{
+    let pa = a[1].total ? a[1].correct/a[1].total : 1;
+    let pb = b[1].total ? b[1].correct/b[1].total : 1;
+    return pa-pb;
+  }).forEach(([cat,data])=>{
+    let pct = data.total ? Math.round(data.correct/data.total*100) : 0;
+    let color = pct>=80 ? 'var(--good)' : pct>=60 ? 'var(--a4)' : 'var(--bad)';
+    weakHtml += `<div class="weak-item">
+      <div>
+        <div>${cats[cat]||cat}</div>
+        <div class="weak-bar" style="width:${pct}%;background:${color};width:${Math.max(pct,5)}px;max-width:200px"></div>
+      </div>
+      <div style="color:${color};font-weight:600;font-family:var(--mono)">${pct}% (${data.correct}/${data.total})</div>
+    </div>`;
+  });
+  document.getElementById('weakList').innerHTML = weakHtml || '<div style="color:var(--muted);font-size:.82rem;padding:.5rem">Take the quiz first.</div>';
+  
+  // Wrong review
+  let revHtml = '';
+  (stats.wrongReview||[]).slice(0,12).forEach(item=>{
+    revHtml += `<div class="rev-card rev-wrong">
+      <div class="rev-q">${item.q}</div>
+      <div class="rev-a">✓ ${item.a}</div>
+    </div>`;
+  });
+  document.getElementById('reviewGrid').innerHTML = revHtml || '<div style="color:var(--muted);font-size:.82rem">No wrong answers yet.</div>';
+}
+
+function clearStats() {
+  if(confirm('Clear all stats?')) {
+    stats = {total:0,correct:0,wrong:0,cats:{},wrongReview:[]};
+    localStorage.setItem('upsc_bio_stats',JSON.stringify(stats));
+    updateStats();
+  }
+}
+
+// ── TAB SWITCHING ──
+function switchTab(tab) {
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t=>t.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a=>a.classList.remove('active'));
+  document.getElementById('sec-'+tab).classList.add('active');
+  document.getElementById('tab-'+tab).classList.add('active');
+  document.getElementById('nav-'+tab).classList.add('active');
+  if(tab==='stats') updateStats();
+  document.querySelector('.tabs').scrollIntoView({behavior:'smooth',block:'nearest'});
+  return false;
+}
+
+// ── FLASHCARD HELPERS ──
+function revealAll() { document.querySelectorAll('.fc').forEach(c=>c.classList.add('revealed')); }
+function resetAll() { document.querySelectorAll('.fc').forEach(c=>c.classList.remove('revealed')); }
+
+// ── INIT ──
+initQuizSession();
+</script>
+</body>
+</html>
